@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   useStorageFichas,
   useStorageHistorico,
@@ -19,11 +19,16 @@ import { BibliotecaExercicios } from "./BibliotecaExercicios";
 import { Dieta } from "./Dieta";
 import { Evolucao } from "./Evolucao";
 import { formatarData } from "../storage";
-import { Search } from "lucide-react";
+import { ChecklistDiario } from "./ChecklistDiario";
+import { ResumoSemanal } from "./ResumoSemanal";
+import { calcularMelhores, marcarSessoesComPR } from "../lib/pr";
+import { carregarTodasRefeicoesDia, salvarTodasRefeicoesDia } from "../lib/refeicoesDia";
+import { carregarChecklistTodos, salvarChecklistTodos } from "../lib/checklist";
+import { Search, Trophy } from "lucide-react";
 
 export default function MeusTreinos() {
   const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
-  const { historico, addSession, removeSession } = useStorageHistorico();
+  const { historico, setHistorico, addSession, removeSession } = useStorageHistorico();
 
   const [activeTab, setActiveTab] = useState<"treinos" | "exercicios" | "dieta" | "evolucao" | "historico" | "config">("treinos");
   const [fichaExecutando, setFichaExecutando] = useState<FichaStorage | null>(null);
@@ -89,10 +94,14 @@ export default function MeusTreinos() {
     setActiveTab("historico");
   };
 
+  const melhores = useMemo(() => calcularMelhores(historico), [historico]);
+  const sessoesComPR = useMemo(() => marcarSessoesComPR(historico), [historico]);
+
   if (fichaExecutando) {
     return (
       <TreinoExecutando
         ficha={fichaExecutando}
+        historico={historico}
         onVoltar={() => setFichaExecutando(null)}
         onTreinoConcluido={handleTreinoConcluido}
       />
@@ -112,7 +121,7 @@ export default function MeusTreinos() {
               <h1 className="font-bold text-lg tracking-tight text-[var(--foreground)]">
                 IronTrack PWA
               </h1>
-              <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
+              <p className="text-xs text-[var(--muted)]">Seu treino de musculaÃ§Ã£o</p>
             </div>
           </div>
           <button
@@ -130,10 +139,11 @@ export default function MeusTreinos() {
       <main className="max-w-4xl mx-auto p-4 pt-6">
         {activeTab === "treinos" && (
           <div className="space-y-6">
+            <ChecklistDiario />
             <div className="flex justify-between items-center">
               <div>
                 <h2 className="font-bold text-2xl text-[var(--foreground)]">Suas Fichas</h2>
-                <p className="text-sm text-[var(--muted)]">Escolha um treino para começar</p>
+                <p className="text-sm text-[var(--muted)]">Escolha um treino para comeÃ§ar</p>
               </div>
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted)] font-semibold">
                 {fichas.length} fichas
@@ -143,11 +153,11 @@ export default function MeusTreinos() {
             {fichas.length === 0 ? (
               <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-4">
                 <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
-                  🏋️‍♂️
+                  ðŸ‹ï¸â€â™‚ï¸
                 </div>
                 <div>
                   <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhuma ficha encontrada</h3>
-                  <p className="text-sm text-[var(--muted)]">Crie sua primeira ficha para começar a treinar.</p>
+                  <p className="text-sm text-[var(--muted)]">Crie sua primeira ficha para comeÃ§ar a treinar.</p>
                 </div>
                 <button
                   onClick={() => {
@@ -165,6 +175,7 @@ export default function MeusTreinos() {
                   <FichaCard
                     key={ficha.id}
                     ficha={ficha}
+                    melhores={melhores}
                     onExcluir={handleExcluirFicha}
                     onEditar={(f) => {
                       setFichaEditando(f);
@@ -190,18 +201,19 @@ export default function MeusTreinos() {
 
         {activeTab === "historico" && (
           <div className="space-y-6">
+            <ResumoSemanal historico={historico} />
             <div>
-              <h2 className="font-bold text-2xl text-[var(--foreground)]">Histórico de Treinos</h2>
-              <p className="text-sm text-[var(--muted)]">Sessões concluídas e volume levantado</p>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">HistÃ³rico de Treinos</h2>
+              <p className="text-sm text-[var(--muted)]">SessÃµes concluÃ­das e volume levantado</p>
             </div>
 
             {historico.length === 0 ? (
               <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-3">
                 <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
-                  📊
+                  ðŸ“Š
                 </div>
-                <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluído</h3>
-                <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evolução aqui.</p>
+                <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluÃ­do</h3>
+                <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evoluÃ§Ã£o aqui.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -218,8 +230,25 @@ export default function MeusTreinos() {
                         {session.fichaNome}
                       </h3>
                       <p className="text-sm text-[var(--muted)] mt-1">
-                        {session.exercicios.length} exercícios realizados
+                        {session.exercicios.length} exercÃ­cios realizados
                       </p>
+                      {(() => {
+                        const prs = sessoesComPR.get(session.id);
+                        if (!prs || prs.length === 0) return null;
+                        return (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {prs.map((pr) => (
+                              <span
+                                key={pr.exercicioId}
+                                className="inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-bold text-amber-400"
+                              >
+                                <Trophy className="w-3 h-3" />
+                                PR {pr.exercicioNome}: {pr.carga} kg × {pr.repeticoes}
+                              </span>
+                            ))}
+                          </div>
+                        );
+                      })()}
                     </div>
                     <div className="text-right">
                       <span className="text-xs text-[var(--muted)] uppercase tracking-wider block">Volume</span>
@@ -237,7 +266,7 @@ export default function MeusTreinos() {
         {activeTab === "config" && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-bold text-2xl text-[var(--foreground)]">Configurações & Backup</h2>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">ConfiguraÃ§Ãµes & Backup</h2>
               <p className="text-sm text-[var(--muted)]">Gerencie seus dados e exporte backups</p>
             </div>
 
@@ -245,13 +274,15 @@ export default function MeusTreinos() {
               <div>
                 <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Exportar Backup (JSON)</h3>
                 <p className="text-sm text-[var(--muted)] mb-4">
-                  Baixe um arquivo contendo todas as suas fichas e o seu histórico de treino.
+                  Baixe um arquivo contendo fichas, histórico, pesos, dados, checklist e refeições registradas.
                 </p>
                 <button
                   onClick={() => {
                     const data = {
                       fichas: carregarFichas(),
                       historico: carregarHistorico(),
+                      refeicoesDia: carregarTodasRefeicoesDia(),
+                      checklist: carregarChecklistTodos(),
                       versao: "1.0",
                       dataExportacao: new Date().toISOString(),
                     };
@@ -276,7 +307,7 @@ export default function MeusTreinos() {
               <div>
                 <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Importar Backup (JSON)</h3>
                 <p className="text-sm text-[var(--muted)] mb-4">
-                  Restaure suas fichas e histórico a partir de um arquivo de backup exportado anteriormente.
+                  Restaure suas fichas e histÃ³rico a partir de um arquivo de backup exportado anteriormente.
                 </p>
                 <input
                   type="file"
@@ -294,6 +325,13 @@ export default function MeusTreinos() {
                         }
                         if (json.historico) {
                           salvarHistorico(json.historico);
+                          setHistorico(json.historico);
+                        }
+                        if (json.refeicoesDia) {
+                          salvarTodasRefeicoesDia(json.refeicoesDia);
+                        }
+                        if (json.checklist) {
+                          salvarChecklistTodos(json.checklist);
                         }
                         alert("Backup importado com sucesso!");
                       } catch (err) {

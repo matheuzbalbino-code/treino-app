@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useStorageDadosUsuario } from "../storage";
+import { useRefeicoesDia } from "../lib/refeicoesDia";
+import { sincronizarCaloriasChecklist, hojeISO } from "../lib/checklist";
 import {
   calcularAguaDiariaMl,
   calcularDiasParaMeta,
@@ -40,15 +42,16 @@ import {
   SOBREMESAS,
   TROCAS_CALORIAS,
 } from "../lib/meals";
+import type { OpcaoRefeicao } from "../lib/meals";
 
 type AbaDieta = "refeicoes" | "sobremesas" | "cheats" | "deficit" | "agua" | "calc";
 
 const ABAS: { key: AbaDieta; label: string }[] = [
-  { key: "refeicoes", label: "Refeições" },
+  { key: "refeicoes", label: "RefeiÃ§Ãµes" },
   { key: "sobremesas", label: "Sobremesas" },
   { key: "cheats", label: "Cheats" },
-  { key: "deficit", label: "Déficit" },
-  { key: "agua", label: "Água" },
+  { key: "deficit", label: "DÃ©ficit" },
+  { key: "agua", label: "Ãgua" },
   { key: "calc", label: "Calc" },
 ];
 
@@ -160,6 +163,36 @@ export function Dieta() {
   const pesoEstimado = calcularPesoEstimado(dados.pesoAtual, dados.deficitDiario, periodoDias);
   const atingiuMeta = pesoEstimado <= dados.pesoMeta;
 
+  const {
+    lista: refeicoesHoje,
+    adicionar: adicionarRefeicaoDia,
+    remover: removerRefeicaoDia,
+    limparDia,
+    totais: totaisHoje,
+  } = useRefeicoesDia();
+
+  const sincronizarCaloriasDoDia = (totalKcal: number) => {
+    const atingiu = metaDiaria > 0 && totalKcal >= Math.round(metaDiaria * 0.9);
+    sincronizarCaloriasChecklist(hojeISO(), atingiu);
+  };
+
+  const toggleRefeicaoDia = (categoriaId: string, op: OpcaoRefeicao) => {
+    const chave = `${categoriaId}-${op.nome}`;
+    const jaMarcada = refeicoesHoje.some((r) => r.id === chave);
+    const novaLista = jaMarcada
+      ? removerRefeicaoDia(chave)
+      : adicionarRefeicaoDia({
+          id: chave,
+          categoriaId,
+          nome: op.nome,
+          kcal: op.kcal,
+          proteina: op.proteina,
+          carbo: op.carbo,
+        });
+    const totalKcal = novaLista.reduce((acc, r) => acc + r.kcal, 0);
+    sincronizarCaloriasDoDia(totalKcal);
+  };
+
   const numeroOuNulo = (valor: string): number | null => {
     if (valor.trim() === "") return null;
     const n = parseFloat(valor.replace(",", "."));
@@ -174,15 +207,15 @@ export function Dieta() {
           Dieta
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Refeições, sobremesas, cheats e déficit — tudo calculado com os seus dados
+          RefeiÃ§Ãµes, sobremesas, cheats e dÃ©ficit â€” tudo calculado com os seus dados
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
         <CartaoResumo label="SEU TDEE" valor={`${tdee} kcal`} cor="#9C27B0" />
-        <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
-        <CartaoResumo label="PROTEÍNA / DIA" valor={`${proteinaDiaria} g`} cor="#2196F3" />
-        <CartaoResumo label="ÁGUA / DIA" valor={formatarLitros(aguaMl)} cor="#2196F3" />
+        <CartaoResumo label="META DIÃRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
+        <CartaoResumo label="PROTEÃNA / DIA" valor={`${proteinaDiaria} g`} cor="#2196F3" />
+        <CartaoResumo label="ÃGUA / DIA" valor={formatarLitros(aguaMl)} cor="#2196F3" />
         <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
       </div>
 
@@ -208,7 +241,7 @@ export function Dieta() {
         <div className="space-y-4">
           <div className="flex items-center justify-between gap-3">
             <p className="text-xs text-[var(--muted)]">
-              Toque para ver opções e porções detalhadas
+              Toque para ver opÃ§Ãµes e porÃ§Ãµes detalhadas
             </p>
             <button
               onClick={() => setSomenteBudget(!somenteBudget)}
@@ -220,6 +253,46 @@ export function Dieta() {
             >
               {somenteBudget ? "VER TUDO" : "BUDGET"}
             </button>
+          </div>
+
+          <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] font-bold tracking-[2px] text-[var(--accent)]">
+                  HOJE — JÁ COMI
+                </div>
+                <div className="mt-1 text-sm font-bold text-[var(--foreground)] tabular-nums">
+                  {totaisHoje.kcal} kcal (
+                  {metaDiaria > 0 ? Math.round((totaisHoje.kcal / metaDiaria) * 100) : 0}% da meta) • P{" "}
+                  {totaisHoje.proteina}g
+                </div>
+                <div className="text-xs text-[var(--muted)]">
+                  {refeicoesHoje.length} {refeicoesHoje.length === 1 ? "refeição marcada" : "refeições marcadas"} •
+                  Meta: {metaDiaria} kcal
+                </div>
+              </div>
+              {refeicoesHoje.length > 0 && (
+                <button
+                  onClick={() => {
+                    if (confirm("Limpar todas as refeições marcadas de hoje?")) {
+                      limparDia();
+                      sincronizarCaloriasChecklist(hojeISO(), false);
+                    }
+                  }}
+                  className="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold border border-[var(--card-border)] text-[var(--muted)] hover:text-[var(--foreground)]"
+                >
+                  Limpar dia
+                </button>
+              )}
+            </div>
+            <div className="mt-3 h-2 rounded-full bg-[var(--background)] overflow-hidden">
+              <div
+                className="h-full rounded-full bg-[var(--accent)]"
+                style={{
+                  width: `${Math.min(100, metaDiaria > 0 ? (totaisHoje.kcal / metaDiaria) * 100 : 0)}%`,
+                }}
+              />
+            </div>
           </div>
 
           {CATEGORIAS_REFEICOES.map((cat) => {
@@ -246,14 +319,14 @@ export function Dieta() {
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <Chip cor={cat.cor}>{`${opcoes.length} opções`}</Chip>
-                      <span className="text-[var(--muted)] text-sm">{aberta ? "▲" : "▼"}</span>
+                      <Chip cor={cat.cor}>{`${opcoes.length} opÃ§Ãµes`}</Chip>
+                      <span className="text-[var(--muted)] text-sm">{aberta ? "â–²" : "â–¼"}</span>
                     </div>
                   </div>
                   {aberta && (
                     <div className="mt-3 text-xs text-[var(--muted)] leading-relaxed">
                       {cat.desc}
-                      <div className="mt-1 text-[#2196F3]">Água: {cat.agua}</div>
+                      <div className="mt-1 text-[#2196F3]">Ãgua: {cat.agua}</div>
                     </div>
                   )}
                 </button>
@@ -287,17 +360,29 @@ export function Dieta() {
                           {opAberta && (
                             <div className="mt-3 space-y-2">
                               <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                                PORÇÕES
+                                PORÃ‡Ã•ES
                               </div>
                               {op.porcoes.map((p, i) => (
                                 <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                                  <span style={{ color: cat.cor }}>▸</span>
+                                  <span style={{ color: cat.cor }}>â–¸</span>
                                   <span>{p}</span>
                                 </div>
                               ))}
                               <div className="rounded-lg bg-white/[0.04] px-3 py-2 text-xs text-[#aaa] leading-relaxed">
                                 {op.dica}
                               </div>
+                              <button
+                                onClick={() => toggleRefeicaoDia(cat.id, op)}
+                                className={`mt-1 w-full py-2.5 rounded-xl text-xs font-bold transition-colors ${
+                                  refeicoesHoje.some((r) => r.id === chave)
+                                    ? "bg-emerald-600 text-white"
+                                    : "bg-[var(--accent)] text-white hover:bg-[var(--accent-hover)]"
+                                }`}
+                              >
+                                {refeicoesHoje.some((r) => r.id === chave)
+                                  ? "Marcada — tocar para desmarcar"
+                                  : "Comi"}
+                              </button>
                             </div>
                           )}
                         </div>
@@ -317,12 +402,12 @@ export function Dieta() {
             <div className="flex items-center gap-2 text-[#CE93D8]">
               <Cake className="w-5 h-5" />
               <h3 className="font-black text-lg text-[var(--foreground)]">
-                Doce sem culpa (com estratégia)
+                Doce sem culpa (com estratÃ©gia)
               </h3>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
-              Cortar 100% os doces raramente funciona — cria compulsão. Aprenda a dosar: as mais
-              leves podem ser diárias, as pesadas ficam restritas.
+              Cortar 100% os doces raramente funciona â€” cria compulsÃ£o. Aprenda a dosar: as mais
+              leves podem ser diÃ¡rias, as pesadas ficam restritas.
             </p>
           </div>
 
@@ -369,11 +454,11 @@ export function Dieta() {
                 {aberta && (
                   <div className="mt-3 space-y-2">
                     <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                      PORÇÕES
+                      PORÃ‡Ã•ES
                     </div>
                     {s.porcoes.map((p, i) => (
                       <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                        <span style={{ color: cor }}>▸</span>
+                        <span style={{ color: cor }}>â–¸</span>
                         <span>{p}</span>
                       </div>
                     ))}
@@ -394,9 +479,9 @@ export function Dieta() {
           })}
 
           <div className="rounded-xl border border-[#9C27B0]/30 bg-[#9C27B0]/10 p-4 text-xs text-[#CE93D8] leading-relaxed">
-            <strong>Estratégia da semana:</strong> Escolha <strong>2 dias fixos</strong> para
-            sobremesas “de verdade” (Moderado ou Controle). Nos outros dias, fique nas Liberadas.
-            Isso evita o ciclo de culpa e compulsão — e ainda cabe no déficit.
+            <strong>EstratÃ©gia da semana:</strong> Escolha <strong>2 dias fixos</strong> para
+            sobremesas â€œde verdadeâ€ (Moderado ou Controle). Nos outros dias, fique nas Liberadas.
+            Isso evita o ciclo de culpa e compulsÃ£o â€” e ainda cabe no dÃ©ficit.
           </div>
         </div>
       )}
@@ -407,12 +492,12 @@ export function Dieta() {
             <div className="flex items-center gap-2 text-[#FF8A65]">
               <Pizza className="w-5 h-5" />
               <h3 className="font-black text-lg text-[var(--foreground)]">
-                Cheat Meals — Como Dosar
+                Cheat Meals â€” Como Dosar
               </h3>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
-              Existe na dieta, mas com inteligência. Saber a caloria, a porção e quando comer muda
-              tudo. Essas refeições cabem na semana — desde que você saiba compensar.
+              Existe na dieta, mas com inteligÃªncia. Saber a caloria, a porÃ§Ã£o e quando comer muda
+              tudo. Essas refeiÃ§Ãµes cabem na semana â€” desde que vocÃª saiba compensar.
             </p>
           </div>
 
@@ -427,7 +512,7 @@ export function Dieta() {
             </div>
           ))}
 
-          <TituloSecao>REFEIÇÕES FORA DA DIETA — COM PORÇÃO E ESTRATÉGIA</TituloSecao>
+          <TituloSecao>REFEIÃ‡Ã•ES FORA DA DIETA â€” COM PORÃ‡ÃƒO E ESTRATÃ‰GIA</TituloSecao>
           {CHEAT_MEALS.map((c) => {
             const aberto = cheatAberto === c.id;
             return (
@@ -447,11 +532,11 @@ export function Dieta() {
                 {aberto && (
                   <div className="mt-3 space-y-2">
                     <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                      COMO COMER (PORÇÃO CONTROLADA)
+                      COMO COMER (PORÃ‡ÃƒO CONTROLADA)
                     </div>
                     {c.porcoes.map((p, i) => (
                       <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                        <span className="text-[#FF5722]">▸</span>
+                        <span className="text-[#FF5722]">â–¸</span>
                         <span>{p}</span>
                       </div>
                     ))}
@@ -469,8 +554,8 @@ export function Dieta() {
           })}
 
           <div className="rounded-xl border border-[#FF5722]/30 bg-[#FF5722]/10 p-4 text-xs text-[#FF8A65] leading-relaxed">
-            <strong>Regra de ouro:</strong> Um cheat meal não quebra a dieta. Uma semana de cheat
-            meals quebra. Planeje, controle a porção, compense — e siga em frente sem culpa.
+            <strong>Regra de ouro:</strong> Um cheat meal nÃ£o quebra a dieta. Uma semana de cheat
+            meals quebra. Planeje, controle a porÃ§Ã£o, compense â€” e siga em frente sem culpa.
           </div>
         </div>
       )}
@@ -481,12 +566,12 @@ export function Dieta() {
             <div className="flex items-center gap-2 text-[var(--accent)]">
               <Flame className="w-5 h-5" />
               <h3 className="font-black text-lg text-[var(--foreground)]">
-                Como fazer o Déficit Calórico
+                Como fazer o DÃ©ficit CalÃ³rico
               </h3>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
-              Déficit calórico = comer menos do que você gasta. É a única forma comprovada de
-              perder gordura. Simples na teoria, difícil na prática — aqui está o mapa completo.
+              DÃ©ficit calÃ³rico = comer menos do que vocÃª gasta. Ã‰ a Ãºnica forma comprovada de
+              perder gordura. Simples na teoria, difÃ­cil na prÃ¡tica â€” aqui estÃ¡ o mapa completo.
             </p>
           </div>
 
@@ -508,11 +593,11 @@ export function Dieta() {
 
           <div className="flex flex-wrap gap-2">
             <CartaoResumo label="SEU TDEE" valor={`${tdee} kcal`} cor="#9C27B0" />
-            <CartaoResumo label="DÉFICIT ATUAL" valor={`${dados.deficitDiario} kcal`} cor="#E11D48" />
-            <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
+            <CartaoResumo label="DÃ‰FICIT ATUAL" valor={`${dados.deficitDiario} kcal`} cor="#E11D48" />
+            <CartaoResumo label="META DIÃRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
           </div>
 
-          <TituloSecao>ONDE CORTAR CALORIAS NAS REFEIÇÕES</TituloSecao>
+          <TituloSecao>ONDE CORTAR CALORIAS NAS REFEIÃ‡Ã•ES</TituloSecao>
           {TROCAS_CALORIAS.map((t, i) => (
             <div
               key={i}
@@ -548,7 +633,7 @@ export function Dieta() {
               <div className="mt-2 space-y-1.5">
                 {a.items.map((item, i) => (
                   <div key={i} className="flex gap-2 text-xs text-[#bbb] leading-relaxed">
-                    <span style={{ color: a.cor }}>▸</span>
+                    <span style={{ color: a.cor }}>â–¸</span>
                     <span>{item}</span>
                   </div>
                 ))}
@@ -556,9 +641,9 @@ export function Dieta() {
             </div>
           ))}
 
-          <TituloSecao>EXERCÍCIOS PARA MAXIMIZAR O DÉFICIT</TituloSecao>
+          <TituloSecao>EXERCÃCIOS PARA MAXIMIZAR O DÃ‰FICIT</TituloSecao>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            A dieta faz 80% do trabalho. O exercício acelera e preserva o músculo. Combine os dois
+            A dieta faz 80% do trabalho. O exercÃ­cio acelera e preserva o mÃºsculo. Combine os dois
             para resultados reais.
           </p>
           {EXERCICIOS_DEFICIT.map((g) => (
@@ -580,8 +665,8 @@ export function Dieta() {
 
           <TituloSecao>PLANO SEMANAL COM CARDIO</TituloSecao>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            Encaixe o cardio nos seus dias de treino para maximizar o déficit sem comprometer a
-            recuperação muscular.
+            Encaixe o cardio nos seus dias de treino para maximizar o dÃ©ficit sem comprometer a
+            recuperaÃ§Ã£o muscular.
           </p>
           {PLANO_SEMANAL_CARDIO.map((d) => (
             <div
@@ -605,9 +690,9 @@ export function Dieta() {
           ))}
 
           <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4 text-xs text-[#ef9a9a] leading-relaxed">
-            <strong>Regra de ouro:</strong> Você pode compensar 1 hora de treino com 5 minutos de
-            comida ruim. A dieta é insubstituível. Treine forte, coma limpo, durma bem — essa é a
-            fórmula.
+            <strong>Regra de ouro:</strong> VocÃª pode compensar 1 hora de treino com 5 minutos de
+            comida ruim. A dieta Ã© insubstituÃ­vel. Treine forte, coma limpo, durma bem â€” essa Ã© a
+            fÃ³rmula.
           </div>
         </div>
       )}
@@ -619,9 +704,9 @@ export function Dieta() {
               <Droplets className="w-8 h-8 text-[#2196F3]" />
               <span className="text-5xl font-black text-[#2196F3]">{formatarLitros(aguaMl)}</span>
             </div>
-            <div className="mt-2 text-xs text-[var(--muted)]">meta diária de água</div>
+            <div className="mt-2 text-xs text-[var(--muted)]">meta diÃ¡ria de Ã¡gua</div>
             <div className="mt-1 text-[11px] text-[var(--muted)]">
-              35 ml por kg de peso corporal — calculado com o seu peso atual ({dados.pesoAtual} kg)
+              35 ml por kg de peso corporal â€” calculado com o seu peso atual ({dados.pesoAtual} kg)
             </div>
           </div>
 
@@ -639,7 +724,7 @@ export function Dieta() {
           ))}
 
           <div className="rounded-xl border border-[#2196F3]/25 bg-[#2196F3]/10 p-4 text-xs text-[#90CAF9] leading-relaxed">
-            Urina amarela escura = beba mais. Clara = bem hidratado. Adicione limão para
+            Urina amarela escura = beba mais. Clara = bem hidratado. Adicione limÃ£o para
             facilitar.
           </div>
         </div>
@@ -651,9 +736,9 @@ export function Dieta() {
             <div>
               <h3 className="font-bold text-base text-[var(--foreground)]">Seus dados</h3>
               <p className="mt-1 text-xs text-[var(--muted)] leading-relaxed">
-                Valores de exemplo — <strong className="text-[var(--foreground)]">troque pelos
-                seus</strong>. O app recalcula tudo automaticamente (TDEE, metas, água e plano de
-                déficit) e salva no seu celular.
+                Valores de exemplo â€” <strong className="text-[var(--foreground)]">troque pelos
+                seus</strong>. O app recalcula tudo automaticamente (TDEE, metas, Ã¡gua e plano de
+                dÃ©ficit) e salva no seu celular.
               </p>
             </div>
 
@@ -694,7 +779,7 @@ export function Dieta() {
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
-                  Altura (cm) — opcional
+                  Altura (cm) â€” opcional
                 </span>
                 <input
                   type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
@@ -711,7 +796,7 @@ export function Dieta() {
               </label>
               <div className="block">
                 <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
-                  Déficit diário: <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal</strong>
+                  DÃ©ficit diÃ¡rio: <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal</strong>
                 </span>
                 <input
                   type="range"
@@ -734,7 +819,7 @@ export function Dieta() {
 
             <div>
               <span className="mb-2 block text-[11px] font-semibold text-[var(--muted)]">
-                Nível de atividade
+                NÃ­vel de atividade
               </span>
               <div className="flex gap-2">
                 {NIVEIS_ATIVIDADE.map((n) => (
@@ -757,8 +842,8 @@ export function Dieta() {
 
           <div className="flex flex-wrap gap-2">
             <CartaoResumo label="TDEE EST." valor={`${tdee} kcal`} cor="#9C27B0" />
-            <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
-            <CartaoResumo label="PROTEÍNA" valor={`${proteinaDiaria} g/dia`} cor="#2196F3" />
+            <CartaoResumo label="META DIÃRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
+            <CartaoResumo label="PROTEÃNA" valor={`${proteinaDiaria} g/dia`} cor="#2196F3" />
             <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
           </div>
 
@@ -766,12 +851,12 @@ export function Dieta() {
             <div className="flex items-center gap-2">
               <Calculator className="w-5 h-5 text-[#4CAF50]" />
               <h3 className="font-bold text-base text-[var(--foreground)]">
-                Calculadora de refeição
+                Calculadora de refeiÃ§Ã£o
               </h3>
             </div>
             <p className="text-xs text-[var(--muted)] leading-relaxed">
-              Comeu fora da dieta? Digite o que foi (só os números) e veja o impacto no seu dia.
-              Funciona offline — sem IA externa.
+              Comeu fora da dieta? Digite o que foi (sÃ³ os nÃºmeros) e veja o impacto no seu dia.
+              Funciona offline â€” sem IA externa.
             </p>
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
@@ -790,7 +875,7 @@ export function Dieta() {
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
-                  Proteína (g)
+                  ProteÃ­na (g)
                 </span>
                 <input
                   type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
@@ -832,7 +917,7 @@ export function Dieta() {
                       {Math.round(kcalNum)} kcal
                     </div>
                     <div className="mt-1 text-[10px] tracking-wider text-[var(--muted)]">
-                      CALORIAS DA REFEIÇÃO
+                      CALORIAS DA REFEIÃ‡ÃƒO
                     </div>
                   </div>
                   <div className="text-right">
@@ -842,12 +927,12 @@ export function Dieta() {
                     >
                       {resultadoCalc.percentual}%
                     </div>
-                    <div className="text-[10px] text-[var(--muted)]">DA META DIÁRIA</div>
+                    <div className="text-[10px] text-[var(--muted)]">DA META DIÃRIA</div>
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-1.5">
-                  <Chip cor="#2196F3">{`Prot ${Number.isNaN(protNum) ? "—" : `${protNum}g`}`}</Chip>
-                  <Chip cor="#FF9800">{`Carb ${Number.isNaN(carbNum) ? "—" : `${carbNum}g`}`}</Chip>
+                  <Chip cor="#2196F3">{`Prot ${Number.isNaN(protNum) ? "â€”" : `${protNum}g`}`}</Chip>
+                  <Chip cor="#FF9800">{`Carb ${Number.isNaN(carbNum) ? "â€”" : `${carbNum}g`}`}</Chip>
                   {gorduraEstimada !== null && (
                     <Chip cor="#9C27B0">{`Gord ~${gorduraEstimada}g`}</Chip>
                   )}
@@ -866,10 +951,10 @@ export function Dieta() {
             </h3>
             <div>
               <div className="text-xs text-[var(--muted)]">
-                Período: <strong className="text-[var(--foreground)]">{periodoDias} dias</strong>
-                {"  ·  "}Déficit:{" "}
+                PerÃ­odo: <strong className="text-[var(--foreground)]">{periodoDias} dias</strong>
+                {"  Â·  "}DÃ©ficit:{" "}
                 <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal/dia</strong>
-                {"  "}(ajuste em “Seus dados”)
+                {"  "}(ajuste em â€œSeus dadosâ€)
               </div>
               <input
                 type="range"
@@ -883,7 +968,7 @@ export function Dieta() {
               />
               <div className="mt-1 flex justify-between text-[9px] text-[var(--muted)]">
                 <span>1 sem</span>
-                <span>1 mês</span>
+                <span>1 mÃªs</span>
                 <span>2 meses</span>
                 <span>4 meses</span>
               </div>
@@ -897,12 +982,12 @@ export function Dieta() {
               </div>
               <div className="mt-2 text-sm font-bold" style={{ color: atingiuMeta ? "#4CAF50" : "var(--foreground)" }}>
                 {atingiuMeta
-                  ? `Chegaria a ${dados.pesoMeta} kg nesse período!`
+                  ? `Chegaria a ${dados.pesoMeta} kg nesse perÃ­odo!`
                   : `Peso estimado: ~${pesoEstimado.toFixed(1).replace(".", ",")} kg`}
               </div>
             </div>
             <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-              1 kg de gordura ≈ 7.700 kcal. Déficit ideal: 300–500 kcal/dia.
+              1 kg de gordura â‰ˆ 7.700 kcal. DÃ©ficit ideal: 300â€“500 kcal/dia.
             </p>
           </div>
         </div>

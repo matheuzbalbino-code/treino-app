@@ -1,11 +1,14 @@
-import React, { useState } from "react";
+﻿import React, { useState } from "react";
 import { FichaStorage } from "../types";
 import { formatarData } from "../storage";
-import { Info, Dumbbell } from "lucide-react";
+import { Info, Dumbbell, Trophy } from "lucide-react";
+import { melhorDoExercicio } from "../lib/pr";
+import type { MelhorExercicio } from "../lib/pr";
 import { DemonstrativoModal } from "./DemonstrativoModal";
 
 interface FichaCardProps {
   ficha: FichaStorage;
+  melhores?: Record<string, MelhorExercicio>;
   onExcluir: (id: string) => void;
   onEditar: (ficha: FichaStorage) => void;
   onIniciar: (ficha: FichaStorage) => void;
@@ -13,6 +16,7 @@ interface FichaCardProps {
 
 export const FichaCard = ({
   ficha,
+  melhores,
   onExcluir,
   onEditar,
   onIniciar,
@@ -53,7 +57,7 @@ export const FichaCard = ({
           </button>
         </div>
 
-        {/* Lista resumida de exercícios da ficha com botão de info */}
+        {/* Lista resumida de exercÃ­cios da ficha com botÃ£o de info */}
         <div className="space-y-1.5 my-3">
           {ficha.exercicios.map((ex) => (
             <div
@@ -63,7 +67,7 @@ export const FichaCard = ({
               <span className="font-medium truncate max-w-[200px]">{ex.nome}</span>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-[var(--muted)] font-bold tabular-nums">
-                  {ex.seriesPlanejadas} séries
+                  {ex.seriesPlanejadas} sÃ©ries
                 </span>
                 <button
                   type="button"
@@ -72,7 +76,7 @@ export const FichaCard = ({
                     setExercicioDemonstrando(ex.id || ex.nome);
                   }}
                   className="p-1 hover:text-[var(--accent)] text-[var(--muted)] transition-colors"
-                  title="Ver execução"
+                  title="Ver execuÃ§Ã£o"
                 >
                   <Info className="w-3.5 h-3.5" />
                 </button>
@@ -82,8 +86,8 @@ export const FichaCard = ({
         </div>
 
         <div className="flex gap-4 text-xs text-[var(--muted)] my-2">
-          <span>{totalExercicios} exercícios</span>
-          <span>•</span>
+          <span>{totalExercicios} exercÃ­cios</span>
+          <span>â€¢</span>
           <span>Criado em {formatarData(ficha.criadoEm)}</span>
         </div>
       </div>

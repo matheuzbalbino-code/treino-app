@@ -1,11 +1,13 @@
-﻿import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect, useMemo } from "react";
 import { getTechnique } from "../lib/technique";
-import { Info } from "lucide-react";
-import { FichaStorage, calculaVolumeTotal, calculaSeriesConcluidas } from "../storage";
+import { Info, Trophy, X } from "lucide-react";
+import { FichaStorage, HistoricoSession, calculaVolumeTotal, calculaSeriesConcluidas } from "../storage";
+import { calcularMelhores, ehRecorde, melhorDoExercicio, melhorEmExercicios, mesclarMelhores } from "../lib/pr";
 import { DemonstrativoModal } from "./DemonstrativoModal";
 
 interface TreinoExecutandoProps {
   ficha: FichaStorage;
+  historico: HistoricoSession[];
   onVoltar: () => void;
   onTreinoConcluido: (session: {
     fichaId: string;
@@ -17,6 +19,7 @@ interface TreinoExecutandoProps {
 
 export const TreinoExecutando = ({
   ficha: fichaInicial,
+  historico,
   onVoltar,
   onTreinoConcluido,
 }: TreinoExecutandoProps) => {
@@ -29,6 +32,16 @@ export const TreinoExecutando = ({
 
   // Modal de Demonstração visual
   const [demonstrativoModalOpen, setDemonstrativoModalOpen] = useState(false);
+  const [prsDaSessao, setPrsDaSessao] = useState<
+    Record<string, { carga: number; repeticoes: number; tipo: "carga" | "repeticoes" }>
+  >({});
+  const [ultimoPR, setUltimoPR] = useState<{
+    exercicioNome: string;
+    carga: number;
+    repeticoes: number;
+    tipo: "carga" | "repeticoes";
+  } | null>(null);
+  const melhoresAnteriores = useMemo(() => calcularMelhores(historico), [historico]);
 
   const exercicioAtual = ficha.exercicios[exercicioAtualIndex];
   const volumeAtual = calculaVolumeTotal(ficha.exercicios);
@@ -77,10 +90,27 @@ export const TreinoExecutando = ({
       const serieModificada = novasFicha.exercicios
         .flatMap((ex) => ex.series)
         .find((s) => s.id === serieId);
-
       if (serieModificada?.concluida) {
         setMostrarDescanso(true);
         iniciarTimerDescanso();
+        const exercicioDaSerie = novasFicha.exercicios.find((ex) =>
+          ex.series.some((s) => s.id === serieId)
+        );
+        if (exercicioDaSerie) {
+          const melhorHistorico = melhorDoExercicio(melhoresAnteriores, exercicioDaSerie);
+          const melhorSessao = melhorEmExercicios(
+            exercicioDaSerie.id,
+            exercicioDaSerie.nome,
+            prev.exercicios
+          );
+          const melhorAnterior = mesclarMelhores(melhorHistorico, melhorSessao);
+          const tipo = ehRecorde(serieModificada, melhorAnterior);
+          if (tipo) {
+            const pr = { carga: serieModificada.carga, repeticoes: serieModificada.repeticoes, tipo };
+            setPrsDaSessao((atual) => ({ ...atual, [serieId]: pr }));
+            setUltimoPR({ exercicioNome: exercicioDaSerie.nome, ...pr });
+          }
+        }
       }
 
       return novasFicha;
@@ -225,6 +255,28 @@ export const TreinoExecutando = ({
                 );
               })()}
 
+              {ultimoPR && (
+                <div className="mb-5 p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/40 flex items-start gap-3">
+                  <Trophy className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <div className="text-sm font-bold text-amber-300">Novo recorde pessoal!</div>
+                    <div className="text-xs text-[var(--muted)]">
+                      {ultimoPR.exercicioNome}: {ultimoPR.carga} kg × {ultimoPR.repeticoes} reps
+                      {ultimoPR.tipo === "carga"
+                        ? " — maior carga"
+                        : " — mais repetições com a mesma carga"}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setUltimoPR(null)}
+                    aria-label="Fechar"
+                    className="text-[var(--muted)] hover:text-[var(--foreground)]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+
               {/* Cabeçalho da tabela de séries */}
             <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider mb-3 px-2">
               <div className="col-span-2 text-center">Série</div>
@@ -303,6 +355,28 @@ export const TreinoExecutando = ({
                 </div>
               ))}
             </div>
+
+            {exercicioAtual.series.some((s) => prsDaSessao[s.id]) && (
+              <div className="space-y-2">
+                {exercicioAtual.series
+                  .filter((s) => prsDaSessao[s.id])
+                  .map((s) => {
+                    const pr = prsDaSessao[s.id];
+                    const numero = exercicioAtual.series.findIndex((x) => x.id === s.id) + 1;
+                    return (
+                      <div
+                        key={s.id}
+                        className="flex items-center gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs"
+                      >
+                        <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
+                        <span className="text-amber-300 font-semibold">
+                          Recorde pessoal na série #{numero}: {pr.carga} kg × {pr.repeticoes} reps
+                        </span>
+                      </div>
+                    );
+                  })}
+              </div>
+            )}
 
             {/* Ações de navegação do exercício */}
             <div className="flex justify-between mt-6 pt-4 border-t border-[var(--card-border)]">
