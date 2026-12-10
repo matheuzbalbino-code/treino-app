@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+﻿import { useState, useEffect } from "react";
 import type {
   FichaStorage,
   Exercicio,
@@ -6,6 +6,8 @@ import type {
   FichaTreino,
   HistoricoSession,
 } from "./types";
+import { DADOS_PADRAO } from "./lib/nutrition";
+import type { DadosUsuario } from "./lib/nutrition";
 
 export { FICAS_INICIAIS } from "./types";
 export type { FichaStorage, Exercicio, Series, FichaTreino, HistoricoSession };
@@ -13,6 +15,7 @@ export type { FichaStorage, Exercicio, Series, FichaTreino, HistoricoSession };
 // Chaves do localStorage
 const CHAVE_FAVORITAS = "treino_fichas";
 const CHAVE_HISTORICO = "treino_historico";
+const CHAVE_DADOS_USUARIO = "irontrack_dados_usuario";
 
 // Hook para gerenciar Fichas no localStorage
 export const useStorageFichas = () => {
@@ -191,4 +194,36 @@ export const gerarId = (): string => {
 export const formatarData = (data: Date | string): string => {
   const d = new Date(data);
   return isNaN(d.getTime()) ? "" : d.toLocaleDateString("pt-BR");
+};
+export const carregarDadosUsuario = (): DadosUsuario => {
+  if (typeof window === "undefined") return DADOS_PADRAO;
+  try {
+    const item = localStorage.getItem(CHAVE_DADOS_USUARIO);
+    if (!item) return DADOS_PADRAO;
+    const parsed = JSON.parse(item) as Partial<DadosUsuario>;
+    return { ...DADOS_PADRAO, ...parsed };
+  } catch {
+    return DADOS_PADRAO;
+  }
+};
+
+export const salvarDadosUsuario = (dados: DadosUsuario): void => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem(CHAVE_DADOS_USUARIO, JSON.stringify(dados));
+  }
+};
+
+export const useStorageDadosUsuario = () => {
+  const [dados, setDadosState] = useState<DadosUsuario>(() => carregarDadosUsuario());
+
+  useEffect(() => {
+    setDadosState(carregarDadosUsuario());
+  }, []);
+
+  const setDados = (novosDados: DadosUsuario) => {
+    setDadosState(novosDados);
+    salvarDadosUsuario(novosDados);
+  };
+
+  return { dados, setDados };
 };

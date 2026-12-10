@@ -1,8 +1,8 @@
-import { Home, History, Settings, Dumbbell } from "lucide-react";
+﻿import { Home, History, Settings, Dumbbell, UtensilsCrossed } from "lucide-react";
 
 interface BottomNavProps {
-  activeTab: "treinos" | "exercicios" | "historico" | "config";
-  setActiveTab: (tab: "treinos" | "exercicios" | "historico" | "config") => void;
+  activeTab: "treinos" | "exercicios" | "dieta" | "historico" | "config";
+  setActiveTab: (tab: "treinos" | "exercicios" | "dieta" | "historico" | "config") => void;
 }
 
 export const BottomNav = ({ activeTab, setActiveTab }: BottomNavProps) => {
@@ -33,6 +33,19 @@ export const BottomNav = ({ activeTab, setActiveTab }: BottomNavProps) => {
         >
           <Dumbbell className="w-5 h-5" />
           <span>Exercícios</span>
+        </button>
+
+                <button
+          onClick={() => setActiveTab("dieta")}
+          className={`flex flex-col items-center gap-1.5 text-xs font-semibold transition-colors ${
+            activeTab === "dieta"
+              ? "text-[var(--accent)]"
+              : "text-[var(--muted)] hover:text-[var(--foreground)]"
+          }`}
+          aria-label="Dieta"
+        >
+          <UtensilsCrossed className="w-5 h-5" />
+          <span>Dieta</span>
         </button>
 
         <button

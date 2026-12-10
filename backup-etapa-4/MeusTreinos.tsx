@@ -1,0 +1,319 @@
+"use client";
+
+import React, { useState } from "react";
+import {
+  useStorageFichas,
+  useStorageHistorico,
+  carregarFichas,
+  carregarHistorico,
+  salvarFichas,
+  salvarHistorico,
+  FichaStorage,
+  HistoricoSession,
+} from "../storage";
+import { FichaCard } from "./FichaCard";
+import { FichaForm } from "./FichaForm";
+import { BottomNav } from "./BottomNav";
+import { TreinoExecutando } from "./TreinoExecutando";
+import { BibliotecaExercicios } from "./BibliotecaExercicios";
+import { formatarData } from "../storage";
+import { Search } from "lucide-react";
+
+export default function MeusTreinos() {
+  const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
+  const { historico, addSession, removeSession } = useStorageHistorico();
+
+  const [activeTab, setActiveTab] = useState<"treinos" | "exercicios" | "historico" | "config">("treinos");
+  const [fichaExecutando, setFichaExecutando] = useState<FichaStorage | null>(null);
+
+  // Modal de Ficha
+  const [fichaFormOpen, setFichaFormOpen] = useState(false);
+  const [fichaEditando, setFichaEditando] = useState<FichaStorage | undefined>(undefined);
+
+  const handleSalvarFicha = (ficha: FichaStorage) => {
+    const existe = fichas.some((f) => f.id === ficha.id);
+    if (existe) {
+      setFichas(fichas.map((f) => (f.id === ficha.id ? ficha : f)));
+    } else {
+      addFicha(ficha);
+    }
+  };
+
+  const handleExcluirFicha = (id: string) => {
+    if (confirm("Tem certeza que deseja excluir esta ficha de treino?")) {
+      removeFicha(id);
+    }
+  };
+
+  const handleAdicionarExercicioAFicha = (
+    fichaId: string,
+    exercicioData: { id: string; nome: string; seriesPlanejadas: number }
+  ) => {
+    setFichas(
+      fichas.map((f) => {
+        if (f.id !== fichaId) return f;
+        const novoExercicio = {
+          id: exercicioData.id,
+          nome: exercicioData.nome,
+          seriesPlanejadas: exercicioData.seriesPlanejadas,
+          series: Array.from({ length: exercicioData.seriesPlanejadas }, (_, idx) => ({
+            id: `s-${Date.now()}-${idx}`,
+            carga: 0,
+            repeticoes: 0,
+            concluida: false,
+          })),
+        };
+        return {
+          ...f,
+          exercicios: [...f.exercicios, novoExercicio],
+        };
+      })
+    );
+  };
+
+  const handleTreinoConcluido = (sessionData: {
+    fichaId: string;
+    fichaNome: string;
+    volumeTotal: number;
+    exercicios: any[];
+  }) => {
+    const novaSession: HistoricoSession = {
+      id: `sessao-${Date.now()}`,
+      ...sessionData,
+      dataConclusao: new Date(),
+    };
+    addSession(novaSession);
+    setFichaExecutando(null);
+    setActiveTab("historico");
+  };
+
+  if (fichaExecutando) {
+    return (
+      <TreinoExecutando
+        ficha={fichaExecutando}
+        onVoltar={() => setFichaExecutando(null)}
+        onTreinoConcluido={handleTreinoConcluido}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen pb-24 bg-[var(--background)]">
+      {/* Header */}
+      <header className="border-b border-[var(--card-border)] bg-[var(--card)] sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 flex h-16 items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent)] flex items-center justify-center shadow-lg shadow-red-900/20">
+              <Search className="w-5 h-5 text-white" />
+            </div>
+            <div>
+              <h1 className="font-bold text-lg tracking-tight text-[var(--foreground)]">
+                IronTrack PWA
+              </h1>
+              <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
+            </div>
+          </div>
+          <button
+            onClick={() => {
+              setFichaEditando(undefined);
+              setFichaFormOpen(true);
+            }}
+            className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-red-900/20"
+          >
+            + Nova Ficha
+          </button>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto p-4 pt-6">
+        {activeTab === "treinos" && (
+          <div className="space-y-6">
+            <div className="flex justify-between items-center">
+              <div>
+                <h2 className="font-bold text-2xl text-[var(--foreground)]">Suas Fichas</h2>
+                <p className="text-sm text-[var(--muted)]">Escolha um treino para começar</p>
+              </div>
+              <span className="text-xs px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted)] font-semibold">
+                {fichas.length} fichas
+              </span>
+            </div>
+
+            {fichas.length === 0 ? (
+              <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-4">
+                <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
+                  🏋️‍♂️
+                </div>
+                <div>
+                  <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhuma ficha encontrada</h3>
+                  <p className="text-sm text-[var(--muted)]">Crie sua primeira ficha para começar a treinar.</p>
+                </div>
+                <button
+                  onClick={() => {
+                    setFichaEditando(undefined);
+                    setFichaFormOpen(true);
+                  }}
+                  className="px-6 py-2.5 rounded-xl bg-[var(--accent)] text-white font-semibold text-sm hover:bg-[var(--accent-hover)]"
+                >
+                  Criar Ficha Agora
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {fichas.map((ficha) => (
+                  <FichaCard
+                    key={ficha.id}
+                    ficha={ficha}
+                    onExcluir={handleExcluirFicha}
+                    onEditar={(f) => {
+                      setFichaEditando(f);
+                      setFichaFormOpen(true);
+                    }}
+                    onIniciar={(f) => setFichaExecutando(f)}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "exercicios" && (
+          <BibliotecaExercicios
+            fichas={fichas}
+            onAdicionarAoTreino={handleAdicionarExercicioAFicha}
+          />
+        )}
+
+        {activeTab === "historico" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">Histórico de Treinos</h2>
+              <p className="text-sm text-[var(--muted)]">Sessões concluídas e volume levantado</p>
+            </div>
+
+            {historico.length === 0 ? (
+              <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-3">
+                <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
+                  📊
+                </div>
+                <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluído</h3>
+                <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evolução aqui.</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {historico.map((session) => (
+                  <div
+                    key={session.id}
+                    className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-5 flex justify-between items-center"
+                  >
+                    <div>
+                      <span className="text-xs text-[var(--muted)]">
+                        {formatarData(session.dataConclusao)}
+                      </span>
+                      <h3 className="font-bold text-lg text-[var(--foreground)]">
+                        {session.fichaNome}
+                      </h3>
+                      <p className="text-sm text-[var(--muted)] mt-1">
+                        {session.exercicios.length} exercícios realizados
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <span className="text-xs text-[var(--muted)] uppercase tracking-wider block">Volume</span>
+                      <span className="font-extrabold text-xl text-[var(--accent)] tabular-nums">
+                        {session.volumeTotal} kg
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === "config" && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">Configurações & Backup</h2>
+              <p className="text-sm text-[var(--muted)]">Gerencie seus dados e exporte backups</p>
+            </div>
+
+            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-6">
+              <div>
+                <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Exportar Backup (JSON)</h3>
+                <p className="text-sm text-[var(--muted)] mb-4">
+                  Baixe um arquivo contendo todas as suas fichas e o seu histórico de treino.
+                </p>
+                <button
+                  onClick={() => {
+                    const data = {
+                      fichas: carregarFichas(),
+                      historico: carregarHistorico(),
+                      versao: "1.0",
+                      dataExportacao: new Date().toISOString(),
+                    };
+                    const blob = new Blob([JSON.stringify(data, null, 2)], {
+                      type: "application/json",
+                    });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = `irontrack-backup-${new Date().toISOString().split("T")[0]}.json`;
+                    a.click();
+                    URL.revokeObjectURL(url);
+                  }}
+                  className="px-5 py-2.5 rounded-xl bg-[var(--card-border)] text-[var(--foreground)] font-semibold text-sm hover:bg-[var(--card)] border border-[var(--card-border)]"
+                >
+                  Exportar Dados (JSON)
+                </button>
+              </div>
+
+              <hr className="border-[var(--card-border)]" />
+
+              <div>
+                <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Importar Backup (JSON)</h3>
+                <p className="text-sm text-[var(--muted)] mb-4">
+                  Restaure suas fichas e histórico a partir de um arquivo de backup exportado anteriormente.
+                </p>
+                <input
+                  type="file"
+                  accept=".json"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                      try {
+                        const json = JSON.parse(event.target?.result as string);
+                        if (json.fichas) {
+                          salvarFichas(json.fichas);
+                          setFichas(json.fichas);
+                        }
+                        if (json.historico) {
+                          salvarHistorico(json.historico);
+                        }
+                        alert("Backup importado com sucesso!");
+                      } catch (err) {
+                        alert("Erro ao ler o arquivo JSON de backup.");
+                      }
+                    };
+                    reader.readAsText(file);
+                  }}
+                  className="block w-full text-sm text-[var(--muted)] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent)] file:text-white hover:file:bg-[var(--accent-hover)] cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <FichaForm
+        isOpen={fichaFormOpen}
+        setIsOpen={setFichaFormOpen}
+        fichaEditando={fichaEditando}
+        onSalvar={handleSalvarFicha}
+        onCancelar={() => setFichaFormOpen(false)}
+      />
+
+      <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
+    </div>
+  );
+}
