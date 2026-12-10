@@ -1,4 +1,4 @@
-import type { FichaStorage } from "../types";
+﻿import type { FichaStorage } from "../types";
 
 export const MUSCLE_TRANSLATIONS: Record<string, string> = {
   chest: "Peito",
@@ -86,4 +86,14 @@ export interface ExerciseItem {
   instructions: string[];
   category: string;
   images: string[];
+}
+
+export function normalizeExerciseKey(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
 }

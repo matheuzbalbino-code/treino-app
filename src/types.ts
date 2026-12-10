@@ -1,4 +1,4 @@
-export type Series = {
+﻿export type Series = {
   id: string;
   carga: number; // em kg
   repeticoes: number;
@@ -9,6 +9,8 @@ export type Exercicio = {
   id: string;
   nome: string;
   seriesPlanejadas: number;
+  technique?: string;
+  progression?: string;
   series: Series[];
 };
 

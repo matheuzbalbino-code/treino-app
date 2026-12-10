@@ -1,4 +1,5 @@
 ﻿import React, { useState, useEffect } from "react";
+import { getTechnique } from "../lib/technique";
 import { Info } from "lucide-react";
 import { FichaStorage, calculaVolumeTotal, calculaSeriesConcluidas } from "../storage";
 import { DemonstrativoModal } from "./DemonstrativoModal";
@@ -207,7 +208,24 @@ export const TreinoExecutando = ({
               </button>
             </div>
 
-            {/* Cabeçalho da tabela de séries */}
+                          {(() => {
+                const tech = getTechnique(exercicioAtual.nome);
+                if (!tech) return null;
+                return (
+                  <div className="mb-5 p-3.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-2">
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">Técnica: </span>
+                      <span className="text-xs text-[var(--foreground)]">{tech.technique}</span>
+                    </div>
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Progressão: </span>
+                      <span className="text-xs text-[var(--muted)]">{tech.progression}</span>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Cabeçalho da tabela de séries */}
             <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-[var(--muted)] uppercase tracking-wider mb-3 px-2">
               <div className="col-span-2 text-center">Série</div>
               <div className="col-span-4 text-center">Carga (kg)</div>

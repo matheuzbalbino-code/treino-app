@@ -23,6 +23,7 @@ import {
   ExerciseItem,
 } from "../lib/exercises";
 import { FichaStorage } from "../storage";
+import { getTechnique } from "../lib/technique";
 
 interface BibliotecaExerciciosProps {
   fichas: FichaStorage[];
@@ -371,6 +372,22 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
             </div>
 
             <div className="p-6 space-y-6">
+              {(() => {
+                const tech = getTechnique(getTranslatedName(selectedExercise.name)) || getTechnique(selectedExercise.name);
+                if (!tech) return null;
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-[#08090C] border border-[#262A34] rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] block mb-1">Técnica</span>
+                      <p className="text-xs text-[var(--foreground)] leading-relaxed">{tech.technique}</p>
+                    </div>
+                    <div className="bg-[#08090C] border border-[#262A34] rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">Progressão</span>
+                      <p className="text-xs text-[var(--foreground)] leading-relaxed">{tech.progression}</p>
+                    </div>
+                  </div>
+                );
+              })()}
               {/* Demonstrativo Visual Animado (0.jpg e 1.jpg) */}
               <div className="space-y-3">
                 <div className="relative h-72 sm:h-80 bg-[#08090C] rounded-2xl overflow-hidden border border-[#262A34] flex items-center justify-center">
