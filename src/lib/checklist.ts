@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 export interface ChecklistDia {
   creatina: boolean;
@@ -103,11 +103,12 @@ export const useStorageChecklist = () => {
   const [todos, setTodosState] = useState<ChecklistRegistro>(() => carregarChecklistTodos());
 
   useEffect(() => {
+    setHoje(hojeISO());
     setTodosState(carregarChecklistTodos());
   }, []);
 
-  const hoje = hojeISO();
-  const diaHoje = todos[hoje] ?? { ...DIA_VAZIO };
+  const [hoje, setHoje] = useState("");
+  const diaHoje = hoje ? (todos[hoje] ?? { ...DIA_VAZIO }) : { ...DIA_VAZIO };
 
   const salvarDia = (dataISO: string, dia: ChecklistDia) => {
     const novos = { ...todos, [dataISO]: dia };
@@ -115,7 +116,7 @@ export const useStorageChecklist = () => {
     salvarChecklistTodos(novos);
   };
 
-  const alternar = (item: "creatina" | "agua") => {
+  const alternar = (item: "creatina" | "agua") => { if (!hoje) return;
     salvarDia(hoje, { ...diaHoje, [item]: !diaHoje[item] });
   };
 
@@ -124,6 +125,6 @@ export const useStorageChecklist = () => {
     todos,
     alternar,
     salvarDia,
-    sequencia: calcularSequencia(todos),
+    sequencia: hoje ? calcularSequencia(todos) : 0,
   };
 };

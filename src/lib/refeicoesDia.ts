@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 
 import { hojeISO } from "./checklist";
 
@@ -54,13 +54,14 @@ export const useRefeicoesDia = () => {
   const [todos, setTodosState] = useState<RefeicoesDiaRegistro>(() => carregarTodasRefeicoesDia());
 
   useEffect(() => {
+    setHoje(hojeISO());
     setTodosState(carregarTodasRefeicoesDia());
   }, []);
 
-  const hoje = hojeISO();
-  const lista = todos[hoje] ?? [];
+  const [hoje, setHoje] = useState("");
+  const lista = hoje ? (todos[hoje] ?? []) : [];
 
-  const salvarLista = (novaLista: RefeicaoConsumida[]) => {
+  const salvarLista = (novaLista: RefeicaoConsumida[]) => { if (!hoje) return novaLista;
     const novos = { ...todos, [hoje]: novaLista };
     setTodosState(novos);
     salvarTodasRefeicoesDia(novos);
