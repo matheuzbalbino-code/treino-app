@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState } from "react";
 import {
@@ -17,6 +17,7 @@ import { BottomNav } from "./BottomNav";
 import { TreinoExecutando } from "./TreinoExecutando";
 import { BibliotecaExercicios } from "./BibliotecaExercicios";
 import { Dieta } from "./Dieta";
+import { Evolucao } from "./Evolucao";
 import { formatarData } from "../storage";
 import { Search } from "lucide-react";
 
@@ -24,7 +25,7 @@ export default function MeusTreinos() {
   const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
   const { historico, addSession, removeSession } = useStorageHistorico();
 
-  const [activeTab, setActiveTab] = useState<"treinos" | "exercicios" | "dieta" | "historico" | "config">("treinos");
+  const [activeTab, setActiveTab] = useState<"treinos" | "exercicios" | "dieta" | "evolucao" | "historico" | "config">("treinos");
   const [fichaExecutando, setFichaExecutando] = useState<FichaStorage | null>(null);
 
   // Modal de Ficha
@@ -185,6 +186,7 @@ export default function MeusTreinos() {
         )}
 
         {activeTab === "dieta" && <Dieta />}
+        {activeTab === "evolucao" && <Evolucao />}
 
         {activeTab === "historico" && (
           <div className="space-y-6">

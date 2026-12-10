@@ -1,4 +1,4 @@
-﻿export type Series = {
+export type Series = {
   id: string;
   carga: number; // em kg
   repeticoes: number;
@@ -39,6 +39,12 @@ export type HistoricoSession = {
   dataConclusao: Date;
   volumeTotal: number;
   exercicios: Exercicio[];
+};
+
+export type RegistroPeso = {
+  id: string;
+  data: string;
+  peso: number;
 };
 
 export const FICAS_INICIAIS: FichaStorage[] = [

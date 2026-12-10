@@ -1,10 +1,11 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import type {
   FichaStorage,
   Exercicio,
   Series,
   FichaTreino,
   HistoricoSession,
+  RegistroPeso,
 } from "./types";
 import { DADOS_PADRAO } from "./lib/nutrition";
 import type { DadosUsuario } from "./lib/nutrition";
@@ -15,6 +16,8 @@ export type { FichaStorage, Exercicio, Series, FichaTreino, HistoricoSession };
 // Chaves do localStorage
 const CHAVE_FAVORITAS = "treino_fichas";
 const CHAVE_HISTORICO = "treino_historico";
+const CHAVE_PESOS = "irontrack_pesos";
+const CHAVE_PESO_INICIAL = "irontrack_peso_inicial";
 const CHAVE_DADOS_USUARIO = "irontrack_dados_usuario";
 
 // Hook para gerenciar Fichas no localStorage
@@ -125,6 +128,73 @@ export const useStorageHistorico = () => {
     addSession,
     removeSession,
   };
+};
+
+export const useStoragePesos = () => {
+  const [pesos, setPesosState] = useState<RegistroPeso[]>(() => carregarPesos());
+
+  useEffect(() => {
+    setPesosState(carregarPesos());
+  }, []);
+
+  const setPesos = (novosPesos: RegistroPeso[]) => {
+    setPesosState(novosPesos);
+    salvarPesos(novosPesos);
+  };
+
+  const addPeso = (registro: RegistroPeso) => {
+    const atualizados = [...pesos, registro];
+    setPesos(atualizados);
+  };
+
+  const removePeso = (id: string) => {
+    const atualizados = pesos.filter((p) => p.id !== id);
+    setPesos(atualizados);
+  };
+
+  return {
+    pesos,
+    setPesos,
+    addPeso,
+    removePeso,
+  };
+};
+
+export const carregarPesos = (): RegistroPeso[] => {
+  if (typeof window === "undefined") return [];
+  try {
+    const item = localStorage.getItem(CHAVE_PESOS);
+    return item ? JSON.parse(item) : [];
+  } catch {
+    return [];
+  }
+};
+
+export const salvarPesos = (pesos: RegistroPeso[]): void => {
+  if (typeof window !== "undefined") {
+    localStorage.setItem(CHAVE_PESOS, JSON.stringify(pesos));
+  }
+};
+
+export const carregarPesoInicial = (): number | null => {
+  if (typeof window === "undefined") return null;
+  try {
+    const item = localStorage.getItem(CHAVE_PESO_INICIAL);
+    if (!item) return null;
+    const n = parseFloat(item);
+    return Number.isNaN(n) ? null : n;
+  } catch {
+    return null;
+  }
+};
+
+export const salvarPesoInicial = (peso: number | null): void => {
+  if (typeof window === "undefined") return;
+  if (peso === null) {
+    localStorage.removeItem(CHAVE_PESO_INICIAL);
+  } else {
+    localStorage.setItem(CHAVE_PESO_INICIAL, String(peso));
+  }
 };
 
 // Funções utilitárias directas (para uso sem hooks)
