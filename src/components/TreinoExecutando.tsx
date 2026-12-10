@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { Info } from "lucide-react";
 import { FichaStorage, calculaVolumeTotal, calculaSeriesConcluidas } from "../storage";
 import { DemonstrativoModal } from "./DemonstrativoModal";
@@ -150,7 +150,7 @@ export const TreinoExecutando = ({
               {ficha.nome}
             </h1>
             <p className="text-[var(--accent)] text-xs tabular-nums font-semibold">
-              Volumen: {volumeAtual} kg
+              Volume: {volumeAtual} kg
             </p>
           </div>
         </div>

@@ -98,10 +98,43 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
   // Filtragem
   const filteredExercises = exercises.filter((ex) => {
     const ptName = EXERCISE_NAME_TRANSLATIONS[ex.name] || ex.name;
+    const synonyms: Record<string, string[]> = {
+      scott: ["preacher"],
+      rosca: ["curl"],
+      supino: ["bench press", "chest press"],
+      crucifixo: ["fly", "flyes"],
+      voador: ["pec deck", "butterfly", "fly"],
+      "peck deck": ["pec deck", "butterfly"],
+      puxada: ["pulldown", "pull-down", "lat"],
+      remada: ["row"],
+      agachamento: ["squat"],
+      extensora: ["leg extension"],
+      flexora: ["leg curl"],
+      panturrilha: ["calf", "calves"],
+      desenvolvimento: ["shoulder press", "overhead press", "military press"],
+      elevacao: ["raise"],
+      "elevação": ["raise"],
+      testa: ["skullcrusher", "lying triceps"],
+      frances: ["overhead triceps", "french"],
+      "francês": ["overhead triceps", "french"],
+      corda: ["rope", "pushdown"],
+      polia: ["cable", "pulldown", "pushdown"],
+      terra: ["deadlift"],
+      stiff: ["romanian deadlift", "stiff-legged"],
+      paralelas: ["dip", "dips"],
+      abdominal: ["crunch", "sit-up", "plank"],
+      prancha: ["plank"],
+      encolhimento: ["shrug"]
+    };
+    const q = searchQuery.toLowerCase().trim();
+    const mappedTerms = [q, ...(synonyms[q] || [])];
     const matchesSearch =
-      ex.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ptName.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      ex.primaryMuscles.some((m) => m.toLowerCase().includes(searchQuery.toLowerCase()));
+      !q ||
+      mappedTerms.some((term) =>
+        ex.name.toLowerCase().includes(term) ||
+        ptName.toLowerCase().includes(term) ||
+        ex.primaryMuscles.some((m) => m.toLowerCase().includes(term))
+      );
 
     const matchesMuscle =
       selectedMuscle === "all" ||

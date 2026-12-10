@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import React, { useState, useEffect } from "react";
 import { FichaStorage, gerarId } from "../storage";
 
 interface FichaFormProps {
@@ -37,6 +37,24 @@ export const FichaForm = ({
           { nome: "Tríceps Corda / Polia", seriesPlanejadas: 3 },
         ]
   );
+
+    useEffect(() => {
+    if (!isOpen) return;
+    if (fichaEditando) {
+      setNome(fichaEditando.nome);
+      setGrupoMuscular(fichaEditando.grupoMuscular);
+      setExercicios(
+        fichaEditando.exercicios.map((ex) => ({
+          nome: ex.nome,
+          seriesPlanejadas: ex.seriesPlanejadas,
+        }))
+      );
+    } else {
+      setNome("");
+      setGrupoMuscular("Peito");
+      setExercicios([{ nome: "", seriesPlanejadas: 3 }]);
+    }
+  }, [isOpen, fichaEditando?.id]);
 
   if (!isOpen) return null;
 
