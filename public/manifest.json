@@ -1,17 +1,14 @@
 {
-  "name": "Treino Pessoal Musculação",
-  "short_name": "TreinoMusculacao",
-  "description": "Aplicativo de treinamento de musculação com ficha, histórico e evolução",
+  "name": "IronTrack — Treino & Dieta",
+  "short_name": "IronTrack",
+  "description": "Aplicativo de treino de musculação, execução, dieta e evolução",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0D0F12",
   "theme_color": "#0D0F12",
   "orientation": "portrait",
   "icons": [
-    {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
-    }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }

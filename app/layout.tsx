@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { InstallPWA } from "../src/components/InstallPWA";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -12,28 +13,33 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const viewport: Viewport = {
+  themeColor: "#0D0F12",
+};
+
 export const metadata: Metadata = {
-  title: "Treino Pessoal Musculação",
-  description: "Aplicativo de treinamento de musculação com ficha, histórico e evolução",
-  openGraph: {
-    title: "Treino Pessoal Musculação",
-    description: "Aplicativo de treinamento de musculação com ficha, histórico e evolução",
-    images: ["/favicon.ico"],
+  title: "IronTrack — Treino & Dieta",
+  description: "Aplicativo de treino de musculação, execução, dieta e evolução",
+  manifest: "/manifest.json",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "IronTrack",
   },
-  twitter: {
-    title: "Treino Pessoal Musculação",
-    description: "Aplicativo de treinamento de musculação com ficha, histórico e evolução",
-    images: ["/favicon.ico"],
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
   },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="pt-BR"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        <InstallPWA />
         {children}
       </body>
     </html>
