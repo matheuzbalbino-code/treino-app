@@ -191,7 +191,7 @@ export function Evolucao() {
       ordenados.length === 1 ? W / 2 : padE + (i * (W - padE - padD)) / (ordenados.length - 1);
     const y = (peso: number) => padC + ((max - peso) / (max - min)) * (H - padC - padB);
     const pontos = ordenados.map((r, i) => ({ x: x(i), y: y(r.peso), peso: r.peso, data: r.data }));
-    return { W, H, pontos, yMeta: y(dados.pesoMeta), min, max, padE, padB };
+    return { W, H, pontos, yMeta: y(dados.pesoMeta), min, max, padE, padC, padB };
   }, [ordenados, dados.pesoMeta]);
 
   const registrarPeso = () => {
