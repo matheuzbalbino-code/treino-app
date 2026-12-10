@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -663,7 +663,7 @@ export function Dieta() {
                   Peso atual (kg)
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={40}
                   max={200}
                   step={0.5}
@@ -680,7 +680,7 @@ export function Dieta() {
                   Peso meta (kg)
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={40}
                   max={200}
                   step={0.5}
@@ -697,7 +697,7 @@ export function Dieta() {
                   Altura (cm) — opcional
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={130}
                   max={220}
                   step={1}
@@ -779,7 +779,7 @@ export function Dieta() {
                   Kcal
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={0}
                   inputMode="decimal"
                   value={kcalRefeicao}
@@ -793,7 +793,7 @@ export function Dieta() {
                   Proteína (g)
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={0}
                   inputMode="decimal"
                   value={proteinaRefeicao}
@@ -807,7 +807,7 @@ export function Dieta() {
                   Carbo (g)
                 </span>
                 <input
-                  type="number"
+                  type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
                   min={0}
                   inputMode="decimal"
                   value={carboRefeicao}

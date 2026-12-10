@@ -353,11 +353,11 @@ export function Evolucao() {
             max="300"
             value={novoPeso}
             onChange={(e) => setNovoPeso(e.target.value)}
-            placeholder="Peso (kg)"
+            placeholder="Peso (kg)" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); (e.currentTarget.nextElementSibling as HTMLElement)?.focus(); } }}
             className="flex-1 min-w-0 rounded-xl border border-[var(--card-border)] bg-white/[0.04] px-3 py-2.5 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)] outline-none focus:border-[var(--accent)]"
           />
           <input
-            type="date"
+            type="date" enterKeyHint="done" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); registrarPeso(); } }}
             value={novaData}
             onChange={(e) => setNovaData(e.target.value)}
             className="rounded-xl border border-[var(--card-border)] bg-white/[0.04] px-3 py-2.5 text-sm text-[var(--foreground)] outline-none focus:border-[var(--accent)]"
