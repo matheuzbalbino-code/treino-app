@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
@@ -141,10 +141,17 @@ export function Dieta() {
 
   const horariosAgua = useMemo(() => {
     const fator = aguaMl / 2600;
-    return HORARIOS_AGUA.map((h) => ({
+    const escalados = HORARIOS_AGUA.map((h) => ({
       ...h,
       ml: Math.round((h.ml * fator) / 50) * 50,
     }));
+    const soma = escalados.reduce((acc, h) => acc + h.ml, 0);
+    const diff = aguaMl - soma;
+    if (diff !== 0) {
+      const maior = escalados.reduce((a, b) => (b.ml > a.ml ? b : a));
+      maior.ml += diff;
+    }
+    return escalados;
   }, [aguaMl]);
 
   const kcalNum = parseFloat(kcalRefeicao.replace(",", "."));
@@ -200,7 +207,7 @@ export function Dieta() {
   };
 
   return (
-    <div className="space-y-6 pb-20">
+    <div className="space-y-6 pb-32">
       <div>
         <h2 className="font-bold text-2xl text-[var(--foreground)] flex items-center gap-2">
           <UtensilsCrossed className="w-6 h-6 text-[var(--accent)]" />
@@ -571,7 +578,7 @@ export function Dieta() {
             </div>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
               DÃ©ficit calÃ³rico = comer menos do que vocÃª gasta. Ã‰ a Ãºnica forma comprovada de
-              perder gordura. Simples na teoria, difÃ­cil na prÃ¡tica â€” aqui estÃ¡ o mapa completo.
+              perder gordura. Simples na teoria, difícil na prÃ¡tica â€” aqui estÃ¡ o mapa completo.
             </p>
           </div>
 
@@ -620,6 +627,10 @@ export function Dieta() {
             </div>
           ))}
 
+          <p className="rounded-xl border border-[#4CAF50]/25 bg-[#4CAF50]/10 p-3 text-xs text-[#81C784] leading-relaxed">
+            Somando as 5 trocas: <strong>−500 kcal</strong> — o mesmo que o déficit padrão de 500 kcal/dia. Faça uma troca por refeição e o déficit acontece sem passar fome.
+          </p>
+
           <TituloSecao>ALIMENTOS: O QUE CORTAR E O QUE PRIORIZAR</TituloSecao>
           {ALIMENTOS_DEFICIT.map((a) => (
             <div
@@ -643,7 +654,7 @@ export function Dieta() {
 
           <TituloSecao>EXERCÃCIOS PARA MAXIMIZAR O DÃ‰FICIT</TituloSecao>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
-            A dieta faz 80% do trabalho. O exercÃ­cio acelera e preserva o mÃºsculo. Combine os dois
+            A dieta faz 80% do trabalho. O exercício acelera e preserva o mÃºsculo. Combine os dois
             para resultados reais.
           </p>
           {EXERCICIOS_DEFICIT.map((g) => (
@@ -691,7 +702,7 @@ export function Dieta() {
 
           <div className="rounded-xl border border-[var(--accent)]/30 bg-[var(--accent)]/10 p-4 text-xs text-[#ef9a9a] leading-relaxed">
             <strong>Regra de ouro:</strong> VocÃª pode compensar 1 hora de treino com 5 minutos de
-            comida ruim. A dieta Ã© insubstituÃ­vel. Treine forte, coma limpo, durma bem â€” essa Ã© a
+            comida ruim. A dieta Ã© insubstituível. Treine forte, coma limpo, durma bem â€” essa Ã© a
             fÃ³rmula.
           </div>
         </div>
@@ -819,7 +830,7 @@ export function Dieta() {
 
             <div>
               <span className="mb-2 block text-[11px] font-semibold text-[var(--muted)]">
-                NÃ­vel de atividade
+                Nível de atividade
               </span>
               <div className="flex gap-2">
                 {NIVEIS_ATIVIDADE.map((n) => (
@@ -875,7 +886,7 @@ export function Dieta() {
               </label>
               <label className="block">
                 <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
-                  ProteÃ­na (g)
+                  Proteína (g)
                 </span>
                 <input
                   type="number" enterKeyHint="next" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); const inputs = Array.from(document.querySelectorAll("input:not([type=hidden]):not([disabled])")) as HTMLElement[]; const idx = inputs.indexOf(e.currentTarget); if (idx >= 0 && inputs[idx + 1]) inputs[idx + 1].focus(); else e.currentTarget.blur(); } }}
@@ -951,7 +962,7 @@ export function Dieta() {
             </h3>
             <div>
               <div className="text-xs text-[var(--muted)]">
-                PerÃ­odo: <strong className="text-[var(--foreground)]">{periodoDias} dias</strong>
+                Período: <strong className="text-[var(--foreground)]">{periodoDias} dias</strong>
                 {"  Â·  "}DÃ©ficit:{" "}
                 <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal/dia</strong>
                 {"  "}(ajuste em â€œSeus dadosâ€)
@@ -960,7 +971,7 @@ export function Dieta() {
                 type="range"
                 min={7}
                 max={120}
-                step={7}
+                step={1}
                 value={periodoDias}
                 onChange={(e) => setPeriodoDias(Number(e.target.value))}
                 className="mt-2 w-full cursor-pointer"
@@ -982,7 +993,7 @@ export function Dieta() {
               </div>
               <div className="mt-2 text-sm font-bold" style={{ color: atingiuMeta ? "#4CAF50" : "var(--foreground)" }}>
                 {atingiuMeta
-                  ? `Chegaria a ${dados.pesoMeta} kg nesse perÃ­odo!`
+                  ? `Chegaria a ${dados.pesoMeta} kg nesse período!`
                   : `Peso estimado: ~${pesoEstimado.toFixed(1).replace(".", ",")} kg`}
               </div>
             </div>

@@ -1,4 +1,4 @@
-﻿import React, { useState } from "react";
+import React, { useState } from "react";
 import { FichaStorage } from "../types";
 import { formatarData } from "../storage";
 import { Info, Dumbbell, Trophy } from "lucide-react";
@@ -57,7 +57,7 @@ export const FichaCard = ({
           </button>
         </div>
 
-        {/* Lista resumida de exercÃ­cios da ficha com botÃ£o de info */}
+        {/* Lista resumida de exercícios da ficha com botÃ£o de info */}
         <div className="space-y-1.5 my-3">
           {ficha.exercicios.map((ex) => (
             <div
@@ -86,7 +86,7 @@ export const FichaCard = ({
         </div>
 
         <div className="flex gap-4 text-xs text-[var(--muted)] my-2">
-          <span>{totalExercicios} exercÃ­cios</span>
+          <span>{totalExercicios} exercícios</span>
           <span>â€¢</span>
           <span>Criado em {formatarData(ficha.criadoEm)}</span>
         </div>

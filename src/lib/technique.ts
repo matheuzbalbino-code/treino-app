@@ -1,4 +1,4 @@
-﻿import { normalizeExerciseKey } from "./exercises";
+import { normalizeExerciseKey } from "./exercises";
 
 export type TechniqueEntry = { technique: string; progression: string };
 
@@ -30,6 +30,7 @@ export const TECHNIQUE_MAP: Record<string, TechniqueEntry> = {
   "elevacao lateral": { technique: "Cotovelos levemente dobrados; não balance o corpo.", progression: "+1 a 2 kg a cada 2 semanas." },
   "triceps pulley": { technique: "Cotovelos fixos junto ao corpo; extensão completa.", progression: "+2,5 kg quando completar todas as séries." },
   "triceps corda": { technique: "Cotovelos fixos junto ao corpo; abra a corda no final.", progression: "+2,5 kg quando completar todas as séries." },
+  "triceps corda polia": { technique: "Cotovelos fixos junto ao corpo; abra a corda no final.", progression: "+2,5 kg quando completar todas as séries." },
   "rosca martelo": { technique: "Polegar para cima; fortalece o braquial.", progression: "+2 kg quando completar todas as séries." },
   "elevacao de pernas": { technique: "Lombar colada no chão durante todo o movimento.", progression: "+2 reps por semana." },
   "remada curvada com barra": { technique: "Tronco inclinado, coluna neutra; puxe a barra até o abdômen.", progression: "+2,5 kg quando completar todas as séries." },
@@ -94,5 +95,10 @@ export const TECHNIQUE_MAP: Record<string, TechniqueEntry> = {
 
 export function getTechnique(name: string): TechniqueEntry | null {
   const key = normalizeExerciseKey(name);
-  return TECHNIQUE_MAP[key] ?? null;
+  if (TECHNIQUE_MAP[key]) return TECHNIQUE_MAP[key];
+  let melhor: string | null = null;
+  for (const k of Object.keys(TECHNIQUE_MAP)) {
+    if (key.includes(k) && (melhor === null || k.length > melhor.length)) melhor = k;
+  }
+  return melhor ? TECHNIQUE_MAP[melhor] ?? null : null;
 }

@@ -8,6 +8,12 @@ import {
   carregarHistorico,
   salvarFichas,
   salvarHistorico,
+  carregarDadosUsuario,
+  salvarDadosUsuario,
+  carregarPesos,
+  salvarPesos,
+  carregarPesoInicial,
+  salvarPesoInicial,
   FichaStorage,
   HistoricoSession,
 } from "../storage";
@@ -21,10 +27,11 @@ import { Evolucao } from "./Evolucao";
 import { formatarData } from "../storage";
 import { ChecklistDiario } from "./ChecklistDiario";
 import { ResumoSemanal } from "./ResumoSemanal";
+import { BlocoAbdominalCardio } from "./BlocoAbdominalCardio";
 import { calcularMelhores, marcarSessoesComPR } from "../lib/pr";
 import { carregarTodasRefeicoesDia, salvarTodasRefeicoesDia } from "../lib/refeicoesDia";
 import { carregarChecklistTodos, salvarChecklistTodos } from "../lib/checklist";
-import { Search, Trophy } from "lucide-react";
+import { BarChart3, Dumbbell, Search, Trophy } from "lucide-react";
 
 export default function MeusTreinos() {
   const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
@@ -36,6 +43,7 @@ export default function MeusTreinos() {
   // Modal de Ficha
   const [fichaFormOpen, setFichaFormOpen] = useState(false);
   const [fichaEditando, setFichaEditando] = useState<FichaStorage | undefined>(undefined);
+  const [arquivoBackup, setArquivoBackup] = useState<string>("");
 
   const handleSalvarFicha = (ficha: FichaStorage) => {
     const existe = fichas.some((f) => f.id === ficha.id);
@@ -186,6 +194,8 @@ export default function MeusTreinos() {
                 ))}
               </div>
             )}
+
+            <BlocoAbdominalCardio />
           </div>
         )}
 
@@ -204,7 +214,7 @@ export default function MeusTreinos() {
             <ResumoSemanal historico={historico} />
             <div>
               <h2 className="font-bold text-2xl text-[var(--foreground)]">HistÃ³rico de Treinos</h2>
-              <p className="text-sm text-[var(--muted)]">SessÃµes concluÃ­das e volume levantado</p>
+              <p className="text-sm text-[var(--muted)]">SessÃµes concluídas e volume levantado</p>
             </div>
 
             {historico.length === 0 ? (
@@ -212,7 +222,7 @@ export default function MeusTreinos() {
                 <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
                   ðŸ“Š
                 </div>
-                <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluÃ­do</h3>
+                <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluído</h3>
                 <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evoluÃ§Ã£o aqui.</p>
               </div>
             ) : (
@@ -230,7 +240,7 @@ export default function MeusTreinos() {
                         {session.fichaNome}
                       </h3>
                       <p className="text-sm text-[var(--muted)] mt-1">
-                        {session.exercicios.length} exercÃ­cios realizados
+                        {session.exercicios.length} exercícios realizados
                       </p>
                       {(() => {
                         const prs = sessoesComPR.get(session.id);
@@ -274,16 +284,19 @@ export default function MeusTreinos() {
               <div>
                 <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Exportar Backup (JSON)</h3>
                 <p className="text-sm text-[var(--muted)] mb-4">
-                  Baixe um arquivo contendo fichas, histórico, pesos, dados, checklist e refeições registradas.
+                  Baixe um arquivo versão 2.0 contendo fichas, histórico, dados do usuário, pesos, peso inicial, checklist e refeições registradas.
                 </p>
                 <button
                   onClick={() => {
                     const data = {
                       fichas: carregarFichas(),
                       historico: carregarHistorico(),
+                      dadosUsuario: carregarDadosUsuario(),
+                      pesos: carregarPesos(),
+                      pesoInicial: carregarPesoInicial(),
                       refeicoesDia: carregarTodasRefeicoesDia(),
                       checklist: carregarChecklistTodos(),
-                      versao: "1.0",
+                      versao: "2.0",
                       dataExportacao: new Date().toISOString(),
                     };
                     const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -310,15 +323,65 @@ export default function MeusTreinos() {
                   Restaure suas fichas e histÃ³rico a partir de um arquivo de backup exportado anteriormente.
                 </p>
                 <input
+                  id="import-backup-input"
                   type="file"
                   accept=".json"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
+                    setArquivoBackup(file.name);
                     const reader = new FileReader();
                     reader.onload = (event) => {
                       try {
                         const json = JSON.parse(event.target?.result as string);
+                        if (!json || typeof json !== "object" || Array.isArray(json)) {
+                          alert("Arquivo inválido: não é um backup do IronTrack.");
+                          return;
+                        }
+                        if (json.versao && json.versao !== "1.0" && json.versao !== "2.0") {
+                          alert("Versão de backup não suportada: " + String(json.versao));
+                          return;
+                        }
+                        if (json.fichas && !Array.isArray(json.fichas)) {
+                          alert("Arquivo inválido: fichas fora do formato esperado.");
+                          return;
+                        }
+                        if (json.historico && !Array.isArray(json.historico)) {
+                          alert("Arquivo inválido: histórico fora do formato esperado.");
+                          return;
+                        }
+                        if (json.pesos && !Array.isArray(json.pesos)) {
+                          alert("Arquivo inválido: pesos fora do formato esperado.");
+                          return;
+                        }
+                        if (
+                          json.dadosUsuario &&
+                          (typeof json.dadosUsuario !== "object" ||
+                            typeof json.dadosUsuario.pesoAtual !== "number" ||
+                            typeof json.dadosUsuario.pesoMeta !== "number")
+                        ) {
+                          alert("Arquivo inválido: dados do usuário fora do formato esperado.");
+                          return;
+                        }
+                        if (
+                          json.pesoInicial !== undefined &&
+                          json.pesoInicial !== null &&
+                          typeof json.pesoInicial !== "number"
+                        ) {
+                          alert("Arquivo inválido: peso inicial fora do formato esperado.");
+                          return;
+                        }
+                        if (!json.fichas && !json.historico && !json.dadosUsuario && !json.pesos) {
+                          alert("Arquivo inválido: nenhum dado reconhecido no backup.");
+                          return;
+                        }
+                        if (
+                          !confirm(
+                            "Importar este backup vai SUBSTITUIR todos os dados atuais do app (fichas, histórico, dados, pesos, checklist e refeições). Continuar?"
+                          )
+                        ) {
+                          return;
+                        }
                         if (json.fichas) {
                           salvarFichas(json.fichas);
                           setFichas(json.fichas);
@@ -327,21 +390,43 @@ export default function MeusTreinos() {
                           salvarHistorico(json.historico);
                           setHistorico(json.historico);
                         }
+                        if (json.dadosUsuario) {
+                          salvarDadosUsuario(json.dadosUsuario);
+                        }
+                        if (json.pesos) {
+                          salvarPesos(json.pesos);
+                        }
+                        if (json.pesoInicial !== undefined) {
+                          salvarPesoInicial(json.pesoInicial);
+                        }
                         if (json.refeicoesDia) {
                           salvarTodasRefeicoesDia(json.refeicoesDia);
                         }
                         if (json.checklist) {
                           salvarChecklistTodos(json.checklist);
                         }
-                        alert("Backup importado com sucesso!");
+                        alert("Backup importado com sucesso! O app vai recarregar para aplicar os dados.");
+                        window.location.reload();
                       } catch (err) {
                         alert("Erro ao ler o arquivo JSON de backup.");
                       }
                     };
                     reader.readAsText(file);
+                    e.target.value = "";
                   }}
-                  className="block w-full text-sm text-[var(--muted)] file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[var(--accent)] file:text-white hover:file:bg-[var(--accent-hover)] cursor-pointer"
+                  className="hidden"
                 />
+
+                <label
+                  htmlFor="import-backup-input"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors"
+                >
+                  Escolher arquivo
+                </label>
+
+                {arquivoBackup !== "" && (
+                  <p className="mt-2 text-xs text-[var(--muted)]">Arquivo selecionado: {arquivoBackup}</p>
+                )}
               </div>
             </div>
           </div>

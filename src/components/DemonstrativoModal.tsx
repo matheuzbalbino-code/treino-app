@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { X, Play, Pause, ArrowRightLeft, Dumbbell, BookOpen } from "lucide-react";
+import { getTechnique } from "../lib/technique";
 import {
   MUSCLE_TRANSLATIONS,
   EQUIPMENT_TRANSLATIONS,
@@ -124,18 +125,20 @@ export function DemonstrativoModal({
             <>
               {/* Demonstrativo Visual Animado */}
               <div className="space-y-3">
-                <div className="relative h-72 sm:h-80 bg-[#08090C] rounded-2xl overflow-hidden border border-[#262A34] flex items-center justify-center">
+                <div className="relative h-72 sm:h-80 bg-[#161920] rounded-2xl overflow-hidden border border-[#262A34] flex items-center justify-center">
+                  <Dumbbell className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 text-[var(--muted)] opacity-40 animate-pulse" />
                   {exercise.images && exercise.images.length > 0 ? (
                     <img
                       src={`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${
                         exercise.images[currentImageIndex] || exercise.images[0]
                       }`}
                       alt={exercise.name}
-                      className="h-full w-full object-contain"
+                      className="relative h-full w-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
                     />
-                  ) : (
-                    <Dumbbell className="w-16 h-16 text-[var(--muted)]" />
-                  )}
+) : null}
 
                   {/* Badge de Posição */}
                   <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-white flex items-center gap-2">
@@ -172,6 +175,23 @@ export function DemonstrativoModal({
                   )}
                 </div>
               </div>
+
+                            {(() => {
+                const tech = getTechnique(translatedName);
+                if (!tech) return null;
+                return (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="bg-[#08090C] border border-[#262A34] rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)] block mb-1">Técnica</span>
+                      <p className="text-xs text-[var(--foreground)] leading-relaxed">{tech.technique}</p>
+                    </div>
+                    <div className="bg-[#08090C] border border-[#262A34] rounded-2xl p-4">
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-400 block mb-1">Progressão</span>
+                      <p className="text-xs text-[var(--foreground)] leading-relaxed">{tech.progression}</p>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Músculos e Detalhes */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

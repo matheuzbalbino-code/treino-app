@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import {
@@ -268,21 +268,20 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
                   key={ex.id}
                   className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl overflow-hidden flex flex-col justify-between hover:border-[var(--accent)] transition-all group"
                 >
-                  <div className="relative h-48 bg-[#08090C] flex items-center justify-center overflow-hidden">
+                  <div className="relative h-48 bg-[#161920] flex items-center justify-center overflow-hidden">
+                    <Dumbbell className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 text-[var(--muted)] opacity-40 animate-pulse" />
                     {primaryImage ? (
                       <img
                         src={primaryImage}
                         alt={translatedName}
                         loading="lazy"
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
+                        className="relative h-full w-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
                         onError={(e) => {
                           // Fallback se imagem falhar
                           (e.target as HTMLElement).style.display = "none";
                         }}
                       />
-                    ) : (
-                      <Dumbbell className="w-12 h-12 text-[var(--muted)]" />
-                    )}
+) : null}
                     <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider">
                       {getTranslatedEquipment(ex.equipment)}
                     </div>
@@ -390,18 +389,20 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
               })()}
               {/* Demonstrativo Visual Animado (0.jpg e 1.jpg) */}
               <div className="space-y-3">
-                <div className="relative h-72 sm:h-80 bg-[#08090C] rounded-2xl overflow-hidden border border-[#262A34] flex items-center justify-center">
+                <div className="relative h-72 sm:h-80 bg-[#161920] rounded-2xl overflow-hidden border border-[#262A34] flex items-center justify-center">
+                  <Dumbbell className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 text-[var(--muted)] opacity-40 animate-pulse" />
                   {selectedExercise.images && selectedExercise.images.length > 0 ? (
                     <img
                       src={`https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/${
                         selectedExercise.images[currentImageIndex] || selectedExercise.images[0]
                       }`}
                       alt={selectedExercise.name}
-                      className="h-full w-full object-contain"
+                      className="relative h-full w-full object-contain"
+                      onError={(e) => {
+                        (e.target as HTMLElement).style.display = "none";
+                      }}
                     />
-                  ) : (
-                    <Dumbbell className="w-16 h-16 text-[var(--muted)]" />
-                  )}
+) : null}
 
                   {/* Badge de Posição */}
                   <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-white flex items-center gap-2">

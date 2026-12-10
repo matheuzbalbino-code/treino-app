@@ -1,4 +1,4 @@
-﻿export interface OpcaoRefeicao {
+export interface OpcaoRefeicao {
   nome: string;
   kcal: number;
   proteina: number;
@@ -617,7 +617,7 @@ export const SOBREMESAS: Sobremesa[] = [
     proteina: 12,
     carbo: 18,
     nivel: "liberado",
-    nivelLabel: "Recomendado",
+    nivelLabel: "Liberado",
     porcoes: [
       "1 pote de iogurte grego natural (170g)",
       "1 colher de chá de cacau em pó 100%",
@@ -850,31 +850,31 @@ export const TROCAS_CALORIAS: TrocaCalorias[] = [
     refeicao: "Café da manhã",
     antes: "Pão francês com manteiga + café com açúcar (~350 kcal)",
     troca: "Pão integral com ovo + café sem açúcar",
-    economia: "−120 kcal",
+    economia: "−100 kcal",
   },
   {
     refeicao: "Almoço",
     antes: "Refrigerante (lata 350ml) no almoço",
     troca: "Água com gás + limão",
-    economia: "−150 kcal",
+    economia: "−100 kcal",
   },
   {
     refeicao: "Lanche da tarde",
     antes: "Salgado frito (coxinha)",
     troca: "Iogurte natural + fruta",
-    economia: "−200 kcal",
+    economia: "−100 kcal",
   },
   {
     refeicao: "Jantar",
     antes: "Arroz + macarrão juntos no jantar",
     troca: "Arroz + salada à vontade",
-    economia: "−150 kcal",
+    economia: "−100 kcal",
   },
   {
     refeicao: "Sobremesa",
     antes: "Bolo de chocolate com cobertura (fatia grande)",
     troca: "Gelatina diet + frutas com canela",
-    economia: "−250 kcal",
+    economia: "−100 kcal",
   },
 ];
 
