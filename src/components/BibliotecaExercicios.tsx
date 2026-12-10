@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
 import {
@@ -115,7 +115,7 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
         return m === selectedMuscle;
       });
 
-    const matchesEquipment = selectedEquipment === "all" || ex.equipment === selectedEquipment;
+    const matchesEquipment = selectedEquipment === "all" || (ex.equipment || "").toLowerCase().trim() === selectedEquipment.toLowerCase().trim();
 
     return matchesSearch && matchesMuscle && matchesEquipment;
   });
