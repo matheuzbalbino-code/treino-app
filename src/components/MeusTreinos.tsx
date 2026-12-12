@@ -129,7 +129,7 @@ export default function MeusTreinos() {
               <h1 className="font-bold text-lg tracking-tight text-[var(--foreground)]">
                 IronTrack PWA
               </h1>
-              <p className="text-xs text-[var(--muted)]">Seu treino de musculaÃ§Ã£o</p>
+              <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
             </div>
           </div>
           <button
@@ -151,7 +151,7 @@ export default function MeusTreinos() {
             <div className="flex justify-between items-center">
               <div>
                 <h2 className="font-bold text-2xl text-[var(--foreground)]">Suas Fichas</h2>
-                <p className="text-sm text-[var(--muted)]">Escolha um treino para comeÃ§ar</p>
+                <p className="text-sm text-[var(--muted)]">Escolha um treino para começar</p>
               </div>
               <span className="text-xs px-3 py-1 rounded-full bg-[var(--card)] border border-[var(--card-border)] text-[var(--muted)] font-semibold">
                 {fichas.length} fichas
@@ -161,11 +161,11 @@ export default function MeusTreinos() {
             {fichas.length === 0 ? (
               <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-4">
                 <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
-                  ðŸ‹ï¸â€â™‚ï¸
+                <p className="text-2xl mb-2"><Dumbbell className="w-6 h-6 mx-auto text-[var(--accent)]" /></p>
                 </div>
                 <div>
                   <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhuma ficha encontrada</h3>
-                  <p className="text-sm text-[var(--muted)]">Crie sua primeira ficha para comeÃ§ar a treinar.</p>
+                  <p className="text-sm text-[var(--muted)]">Crie sua primeira ficha para começar a treinar.</p>
                 </div>
                 <button
                   onClick={() => {
@@ -213,8 +213,8 @@ export default function MeusTreinos() {
           <div className="space-y-6">
             <ResumoSemanal historico={historico} />
             <div>
-              <h2 className="font-bold text-2xl text-[var(--foreground)]">HistÃ³rico de Treinos</h2>
-              <p className="text-sm text-[var(--muted)]">SessÃµes concluídas e volume levantado</p>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">Histórico de Treinos</h2>
+              <p className="text-sm text-[var(--muted)]">Sessões concluídas e volume levantado</p>
             </div>
 
             {historico.length === 0 ? (
@@ -223,7 +223,7 @@ export default function MeusTreinos() {
                   ðŸ“Š
                 </div>
                 <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluído</h3>
-                <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evoluÃ§Ã£o aqui.</p>
+                <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evolução aqui.</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -276,7 +276,7 @@ export default function MeusTreinos() {
         {activeTab === "config" && (
           <div className="space-y-6">
             <div>
-              <h2 className="font-bold text-2xl text-[var(--foreground)]">ConfiguraÃ§Ãµes & Backup</h2>
+              <h2 className="font-bold text-2xl text-[var(--foreground)]">Configurações & Backup</h2>
               <p className="text-sm text-[var(--muted)]">Gerencie seus dados e exporte backups</p>
             </div>
 
@@ -320,7 +320,7 @@ export default function MeusTreinos() {
               <div>
                 <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Importar Backup (JSON)</h3>
                 <p className="text-sm text-[var(--muted)] mb-4">
-                  Restaure suas fichas e histÃ³rico a partir de um arquivo de backup exportado anteriormente.
+                  Restaure suas fichas e histórico a partir de um arquivo de backup exportado anteriormente.
                 </p>
                 <input
                   id="import-backup-input"

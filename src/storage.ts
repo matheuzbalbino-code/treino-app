@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import type {
   FichaStorage,
   Exercicio,
@@ -83,7 +83,7 @@ export const useStorageFichas = () => {
   };
 };
 
-// Hook para gerenciar HistÃ³rico no localStorage
+// Hook para gerenciar Histórico no localStorage
 export const useStorageHistorico = () => {
   const [historico, setHistoricoState] = useState<HistoricoSession[]>(() => {
     if (typeof window === "undefined") return [];
@@ -198,7 +198,7 @@ export const salvarPesoInicial = (peso: number | null): void => {
   }
 };
 
-// FunÃ§Ãµes utilitÃ¡rias directas (para uso sem hooks)
+// Funções utilitárias directas (para uso sem hooks)
 export const carregarFichas = (): FichaStorage[] => {
   if (typeof window === "undefined") return [];
   try {
@@ -231,7 +231,7 @@ export const salvarHistorico = (historico: HistoricoSession[]): void => {
   }
 };
 
-// FunÃ§Ãµes de cÃ¡lculo
+// Funções de cálculo
 export const calculaVolumeTotal = (exercicios: Exercicio[]): number => {
   let total = 0;
   for (const exercicio of exercicios) {

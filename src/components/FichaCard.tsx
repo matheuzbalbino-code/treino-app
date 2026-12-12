@@ -57,7 +57,7 @@ export const FichaCard = ({
           </button>
         </div>
 
-        {/* Lista resumida de exercícios da ficha com botÃ£o de info */}
+        {/* Lista resumida de exercícios da ficha com botão de info */}
         <div className="space-y-1.5 my-3">
           {ficha.exercicios.map((ex) => (
             <div
@@ -67,7 +67,7 @@ export const FichaCard = ({
               <span className="font-medium truncate max-w-[200px]">{ex.nome}</span>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] text-[var(--muted)] font-bold tabular-nums">
-                  {ex.seriesPlanejadas} sÃ©ries
+                  {ex.seriesPlanejadas} séries
                 </span>
                 <button
                   type="button"
@@ -76,7 +76,7 @@ export const FichaCard = ({
                     setExercicioDemonstrando(ex.id || ex.nome);
                   }}
                   className="p-1 hover:text-[var(--accent)] text-[var(--muted)] transition-colors"
-                  title="Ver execuÃ§Ã£o"
+                  title="Ver execução"
                 >
                   <Info className="w-3.5 h-3.5" />
                 </button>
@@ -87,7 +87,7 @@ export const FichaCard = ({
 
         <div className="flex gap-4 text-xs text-[var(--muted)] my-2">
           <span>{totalExercicios} exercícios</span>
-          <span>â€¢</span>
+          <span>até</span>
           <span>Criado em {formatarData(ficha.criadoEm)}</span>
         </div>
       </div>
