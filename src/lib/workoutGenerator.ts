@@ -1,7 +1,8 @@
-﻿import type { ExerciseItem } from "./exercises";
+import type { ExerciseItem } from "./exercises";
 import { EXERCISE_NAME_TRANSLATIONS } from "./exercises";
 import { getTechnique } from "./technique";
 import type { FichaStorage } from "../types";
+import { carregarDadosUsuario } from "../storage";
 
 export type Objetivo = "hipertrofia" | "definicao" | "forca" | "condicionamento";
 export type Nivel = "iniciante" | "intermediario" | "avancado";
@@ -64,6 +65,8 @@ export interface ExercicioGerado {
   descansoLabel: string;
   technique?: string;
   progression?: string;
+  images?: string[];
+  instructions?: string[];
 }
 
 export interface FichaGerada {
@@ -356,6 +359,8 @@ export function gerarFichas(
         id: escolhido.id,
         nome: nomePt,
         nomeOriginal: escolhido.name,
+        images: escolhido.images,
+        instructions: escolhido.instructions,
         musculo: escolhido.primaryMuscles[0],
         equipamento: escolhido.equipment as string,
         series,
@@ -405,6 +410,28 @@ function novoId(): string {
   return Math.random().toString(36).substring(2, 11) + Date.now().toString(36).slice(-4);
 }
 
+function calcularCargaSugeridaKg(pesoKg: number | undefined, equipamento: string, objetivo: Objetivo, nivel: Nivel): number {
+  if (!pesoKg || pesoKg <= 0) return 0;
+  const eq = equipamento.toLowerCase();
+  if (eq.includes("peso do corpo") || eq.includes("body weight") || eq.includes("bodyweight")) return 0;
+
+  const fatorBase =
+    nivel === "iniciante" ? 0.22 :
+    nivel === "intermediario" ? 0.35 : 0.48;
+
+  const fatorObjetivo =
+    objetivo === "forca" ? 1.15 :
+    objetivo === "definicao" ? 0.85 : 1.0;
+
+  const fatorEquip =
+    eq.includes("barra") || eq.includes("barbell") ? 1.0 :
+    eq.includes("halter") || eq.includes("dumbbell") ? 0.45 :
+    eq.includes("maquina") || eq.includes("máquina") || eq.includes("machine") || eq.includes("polia") || eq.includes("cable") ? 0.65 : 0.5;
+
+  const bruto = pesoKg * fatorBase * fatorObjetivo * fatorEquip;
+  const arredondado = Math.round(bruto / 2.5) * 2.5;
+  return Math.max(2.5, arredondado);
+}
 export function converterParaFichas(fichas: FichaGerada[]): FichaStorage[] {
   return fichas.map((f) => ({
     id: novoId(),

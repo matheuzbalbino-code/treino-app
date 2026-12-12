@@ -19,6 +19,7 @@ import {
 } from "../storage";
 import { FichaCard } from "./FichaCard";
 import { FichaForm } from "./FichaForm";
+import { AssistenteTreino } from "./AssistenteTreino";
 import { BottomNav } from "./BottomNav";
 import { TreinoExecutando } from "./TreinoExecutando";
 import { BibliotecaExercicios } from "./BibliotecaExercicios";
@@ -31,7 +32,7 @@ import { BlocoAbdominalCardio } from "./BlocoAbdominalCardio";
 import { calcularMelhores, marcarSessoesComPR } from "../lib/pr";
 import { carregarTodasRefeicoesDia, salvarTodasRefeicoesDia } from "../lib/refeicoesDia";
 import { carregarChecklistTodos, salvarChecklistTodos } from "../lib/checklist";
-import { BarChart3, Dumbbell, Search, Trophy } from "lucide-react";
+import { BarChart3, Dumbbell, Search, Sparkles, Trophy } from "lucide-react";
 
 export default function MeusTreinos() {
   const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
@@ -42,6 +43,7 @@ export default function MeusTreinos() {
 
   // Modal de Ficha
   const [fichaFormOpen, setFichaFormOpen] = useState(false);
+  const [assistenteOpen, setAssistenteOpen] = useState(false);
   const [fichaEditando, setFichaEditando] = useState<FichaStorage | undefined>(undefined);
   const [arquivoBackup, setArquivoBackup] = useState<string>("");
 
