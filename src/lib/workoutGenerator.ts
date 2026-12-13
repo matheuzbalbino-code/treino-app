@@ -305,6 +305,10 @@ export function filtrarExerciciosValidos(todos: ExerciseItem[]): {
       ignoradosSemEquipamento++;
       return false;
     }
+    if (ex.category && ex.category !== "strength") {
+      ignoradosCategoria++;
+      return false;
+    }
     return true;
   });
 
@@ -340,7 +344,7 @@ export function gerarFichas(
     for (const slot of slots) {
       const candidatos = ordenarCandidatos(
         validos.filter((ex) => {
-          if (ex.primaryMuscles.some((m) => slot.includes(m))) return false;
+          if (!ex.primaryMuscles.some((m) => slot.includes(m))) return false;
           if ((NIVEL_RANK[ex.level] ?? 1) > maxRank) return false;
           if (perfil.local === "casa" && !EQUIPAMENTOS_CASA.includes(ex.equipment as string)) return false;
           if (!passaLimitacoes(ex, perfil.limitacoes)) return false;
@@ -413,7 +417,7 @@ function novoId(): string {
 function calcularCargaSugeridaKg(pesoKg: number | undefined, equipamento: string, objetivo: Objetivo, nivel: Nivel): number {
   if (!pesoKg || pesoKg <= 0) return 0;
   const eq = equipamento.toLowerCase();
-  if (eq.includes("peso do corpo") || eq.includes("body weight") || eq.includes("bodyweight")) return 0;
+  if (eq.includes("peso do corpo") || eq.includes("body weight") || eq.includes("bodyweight") || eq.includes("body only")) return 0;
 
   const fatorBase =
     nivel === "iniciante" ? 0.22 :
@@ -432,7 +436,10 @@ function calcularCargaSugeridaKg(pesoKg: number | undefined, equipamento: string
   const arredondado = Math.round(bruto / 2.5) * 2.5;
   return Math.max(2.5, arredondado);
 }
-export function converterParaFichas(fichas: FichaGerada[]): FichaStorage[] {
+export function converterParaFichas(
+  fichas: FichaGerada[],
+  contexto?: { pesoKg?: number; objetivo: Objetivo; nivel: Nivel }
+): FichaStorage[] {
   return fichas.map((f) => ({
     id: novoId(),
     nome: f.nome,
@@ -440,15 +447,20 @@ export function converterParaFichas(fichas: FichaGerada[]): FichaStorage[] {
     criadoEm: new Date(),
     exercicios: f.exercicios.map((ex) => {
       const repsMin = parseInt(ex.repeticoes.split("-")[0], 10) || 10;
+      const cargaSugerida = contexto
+        ? calcularCargaSugeridaKg(contexto.pesoKg, ex.equipamento, contexto.objetivo, contexto.nivel)
+        : 0;
       return {
         id: ex.id,
         nome: ex.nome,
         seriesPlanejadas: ex.series,
         technique: ex.technique,
         progression: ex.progression,
+        images: ex.images,
+        instructions: ex.instructions,
         series: Array.from({ length: ex.series }, () => ({
           id: novoId(),
-          carga: 0,
+          carga: cargaSugerida,
           repeticoes: repsMin,
           concluida: false,
         })),

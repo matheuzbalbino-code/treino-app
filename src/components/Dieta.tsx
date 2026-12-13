@@ -271,7 +271,7 @@ export function Dieta() {
                 <div className="mt-1 text-sm font-bold text-[var(--foreground)] tabular-nums">
                   {totaisHoje.kcal} kcal (
                   {metaDiaria > 0 ? Math.round((totaisHoje.kcal / metaDiaria) * 100) : 0}% da meta) • P{" "}
-                  {totaisHoje.proteina}g
+                  {totaisHoje.proteina} g
                 </div>
                 <div className="text-xs text-[var(--muted)]">
                   {refeicoesHoje.length} {refeicoesHoje.length === 1 ? "refeição marcada" : "refeições marcadas"} •
@@ -327,7 +327,7 @@ export function Dieta() {
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <Chip cor={cat.cor}>{`${opcoes.length} opções`}</Chip>
-                      <span className="text-[var(--muted)] text-sm">{aberta ? "â–²" : "â–¼"}</span>
+                      <span className="text-[var(--muted)] text-sm">{aberta ? "▲" : "▼"}</span>
                     </div>
                   </div>
                   {aberta && (
@@ -367,11 +367,11 @@ export function Dieta() {
                           {opAberta && (
                             <div className="mt-3 space-y-2">
                               <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                                PORÃ‡Ã•ES
+                                PORÇÕES
                               </div>
                               {op.porcoes.map((p, i) => (
                                 <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                                  <span style={{ color: cat.cor }}>â–¸</span>
+                                  <span style={{ color: cat.cor }}>▸</span>
                                   <span>{p}</span>
                                 </div>
                               ))}
@@ -461,11 +461,11 @@ export function Dieta() {
                 {aberta && (
                   <div className="mt-3 space-y-2">
                     <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                      PORÃ‡Ã•ES
+                      PORÇÕES
                     </div>
                     {s.porcoes.map((p, i) => (
                       <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                        <span style={{ color: cor }}>â–¸</span>
+                        <span style={{ color: cor }}>▸</span>
                         <span>{p}</span>
                       </div>
                     ))}
@@ -519,7 +519,7 @@ export function Dieta() {
             </div>
           ))}
 
-          <TituloSecao>REFEIÃ‡Ã•ES FORA DA DIETA — COM PORÃ‡ÃƒO E ESTRATÃ‰GIA</TituloSecao>
+          <TituloSecao>REFEIÇÕES FORA DA DIETA — COM PORÇÃO E ESTRATÉGIA</TituloSecao>
           {CHEAT_MEALS.map((c) => {
             const aberto = cheatAberto === c.id;
             return (
@@ -539,11 +539,11 @@ export function Dieta() {
                 {aberto && (
                   <div className="mt-3 space-y-2">
                     <div className="text-[10px] font-bold tracking-[2px] text-[var(--muted)]">
-                      COMO COMER (PORÃ‡ÃƒO CONTROLADA)
+                      COMO COMER (PORÇÃO CONTROLADA)
                     </div>
                     {c.porcoes.map((p, i) => (
                       <div key={i} className="flex gap-2 text-xs text-[#ccc] leading-relaxed">
-                        <span className="text-[#FF5722]">â–¸</span>
+                        <span className="text-[#FF5722]">▸</span>
                         <span>{p}</span>
                       </div>
                     ))}
@@ -577,7 +577,7 @@ export function Dieta() {
               </h3>
             </div>
             <p className="mt-2 text-xs text-[var(--muted)] leading-relaxed">
-              Déficit calórico = comer menos do que você gasta. Ã‰ a única forma comprovada de
+              Déficit calórico = comer menos do que você gasta. É a única forma comprovada de
               perder gordura. Simples na teoria, difícil na prática — aqui está o mapa completo.
             </p>
           </div>
@@ -600,11 +600,11 @@ export function Dieta() {
 
           <div className="flex flex-wrap gap-2">
             <CartaoResumo label="SEU TDEE" valor={`${tdee} kcal`} cor="#9C27B0" />
-            <CartaoResumo label="DÃ‰FICIT ATUAL" valor={`${dados.deficitDiario} kcal`} cor="#E11D48" />
+            <CartaoResumo label="DÉFICIT ATUAL" valor={`${dados.deficitDiario} kcal`} cor="#E11D48" />
             <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
           </div>
 
-          <TituloSecao>ONDE CORTAR CALORIAS NAS REFEIÃ‡Ã•ES</TituloSecao>
+          <TituloSecao>ONDE CORTAR CALORIAS NAS REFEIÇÕES</TituloSecao>
           {TROCAS_CALORIAS.map((t, i) => (
             <div
               key={i}
@@ -644,7 +644,7 @@ export function Dieta() {
               <div className="mt-2 space-y-1.5">
                 {a.items.map((item, i) => (
                   <div key={i} className="flex gap-2 text-xs text-[#bbb] leading-relaxed">
-                    <span style={{ color: a.cor }}>â–¸</span>
+                    <span style={{ color: a.cor }}>▸</span>
                     <span>{item}</span>
                   </div>
                 ))}
@@ -652,7 +652,7 @@ export function Dieta() {
             </div>
           ))}
 
-          <TituloSecao>EXERCÍCIOS PARA MAXIMIZAR O DÃ‰FICIT</TituloSecao>
+          <TituloSecao>EXERCÍCIOS PARA MAXIMIZAR O DÉFICIT</TituloSecao>
           <p className="text-xs text-[var(--muted)] leading-relaxed">
             A dieta faz 80% do trabalho. O exercício acelera e preserva o músculo. Combine os dois
             para resultados reais.
@@ -928,7 +928,7 @@ export function Dieta() {
                       {Math.round(kcalNum)} kcal
                     </div>
                     <div className="mt-1 text-[10px] tracking-wider text-[var(--muted)]">
-                      CALORIAS DA REFEIÃ‡ÃƒO
+                      CALORIAS DA REFEIÇÃO
                     </div>
                   </div>
                   <div className="text-right">
@@ -998,7 +998,7 @@ export function Dieta() {
               </div>
             </div>
             <p className="text-[11px] text-[var(--muted)] leading-relaxed">
-              1 kg de gordura â‰ˆ 7.700 kcal. Déficit ideal: 300–500 kcal/dia.
+              1 kg de gordura ≈ 7.700 kcal. Déficit ideal: 300–500 kcal/dia.
             </p>
           </div>
         </div>

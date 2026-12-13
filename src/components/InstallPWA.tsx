@@ -52,7 +52,7 @@ export function InstallPWA() {
   if (dismissed || (!deferredPrompt && !showIosHint)) return null;
 
   return (
-    <div className="sticky top-0 z-50 border-b border-[var(--accent)]/40 bg-[#161920]/95 backdrop-blur-md px-4 py-2.5">
+    <div className="border-b border-[var(--accent)]/40 bg-[#161920]/95 backdrop-blur-md px-4 py-2.5">
       <div className="mx-auto flex max-w-2xl items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 text-xs">
           <Download className="h-4 w-4 shrink-0 text-[var(--accent)]" />

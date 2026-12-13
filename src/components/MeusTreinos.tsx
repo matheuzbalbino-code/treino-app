@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   useStorageFichas,
   useStorageHistorico,
@@ -33,8 +33,20 @@ import { calcularMelhores, marcarSessoesComPR } from "../lib/pr";
 import { carregarTodasRefeicoesDia, salvarTodasRefeicoesDia } from "../lib/refeicoesDia";
 import { carregarChecklistTodos, salvarChecklistTodos } from "../lib/checklist";
 import { BarChart3, Dumbbell, Search, Sparkles, Trophy } from "lucide-react";
+// Etapa 9 — Assinatura (login + paywall + Play Billing + LGPD).
+// O gate de acesso vive neste arquivo: sem sessão -> AuthForm;
+// com sessão mas sem assinatura ativa -> Paywall; ativa -> o app.
+// A ordem dos returns importa: o gate vem ANTES do early return de
+// fichaExecutando (quem não pagou não treina) e DEPOIS de todos os
+// hooks. Os dados de treino continuam em localStorage (v1).
+import { AuthProvider, useAuth } from "../lib/auth";
+import { AuthForm } from "./AuthForm";
+import { Paywall } from "./Paywall";
+import { CookieBanner } from "./CookieBanner";
+import { solicitarExclusaoConta } from "../lib/supabase";
+import { abrirGerenciamentoAssinatura } from "../lib/billing";
 
-export default function MeusTreinos() {
+function MeusTreinosConteudo() {
   const { fichas, setFichas, addFicha, removeFicha } = useStorageFichas();
   const { historico, setHistorico, addSession, removeSession } = useStorageHistorico();
 
@@ -44,6 +56,15 @@ export default function MeusTreinos() {
   // Modal de Ficha
   const [fichaFormOpen, setFichaFormOpen] = useState(false);
   const [assistenteOpen, setAssistenteOpen] = useState(false);
+  const [montado, setMontado] = useState(false);
+
+  // Etapa 9 — sessão e assinatura (o gate usa estes valores).
+  const auth = useAuth();
+  const [contaMsg, setContaMsg] = useState("");
+
+  useEffect(() => {
+    setMontado(true);
+  }, []);
   const [fichaEditando, setFichaEditando] = useState<FichaStorage | undefined>(undefined);
   const [arquivoBackup, setArquivoBackup] = useState<string>("");
 
@@ -54,6 +75,16 @@ export default function MeusTreinos() {
     } else {
       addFicha(ficha);
     }
+  };
+  const handleSalvarFichasGeradas = (novasFichas: FichaStorage[]) => {
+    const lista = [...fichas];
+    novasFichas.forEach((nova) => {
+      const idx = lista.findIndex((f) => f.id === nova.id);
+      if (idx >= 0) lista[idx] = nova;
+      else lista.push(nova);
+    });
+    setFichas(lista);
+    setActiveTab("treinos");
   };
 
   const handleExcluirFicha = (id: string) => {
@@ -107,6 +138,43 @@ export default function MeusTreinos() {
   const melhores = useMemo(() => calcularMelhores(historico), [historico]);
   const sessoesComPR = useMemo(() => marcarSessoesComPR(historico), [historico]);
 
+  // Etapa 9 — GATE DE ACESSO (depois de todos os hooks, antes do
+  // early return de fichaExecutando). Ordem: configuração ->
+  // carregando -> sem sessão -> sem assinatura -> app liberado.
+  if (!auth.configurado) {
+    return (
+      <div className="min-h-screen pb-24 bg-[var(--background)] flex items-start justify-center px-4 pt-16">
+        <div className="w-full max-w-md bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-3">
+          <h1 className="font-bold text-2xl text-[var(--foreground)]">IronTrack</h1>
+          <h2 className="font-bold text-lg text-[var(--foreground)]">Falta configurar o login</h2>
+          <p className="text-sm text-[var(--muted)]">
+            O app precisa do Supabase configurado para o login funcionar.
+            Crie o arquivo <span className="font-mono">.env.local</span> na raiz do projeto com
+            <span className="font-mono"> NEXT_PUBLIC_SUPABASE_URL</span> e
+            <span className="font-mono"> NEXT_PUBLIC_SUPABASE_ANON_KEY</span> (ver
+            etapa-9-assinatura.md, passo 1) e rode <span className="font-mono">npm run dev</span> de novo.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (auth.carregando || auth.statusAssinatura === "carregando") {
+    return (
+      <div className="min-h-screen pb-24 bg-[var(--background)] flex items-center justify-center px-4">
+        <p className="text-sm text-[var(--muted)]">Carregando sua conta...</p>
+      </div>
+    );
+  }
+
+  if (!auth.usuario) {
+    return <AuthForm />;
+  }
+
+  if (auth.statusAssinatura !== "ativa") {
+    return <Paywall />;
+  }
+
   if (fichaExecutando) {
     return (
       <TreinoExecutando
@@ -134,21 +202,43 @@ export default function MeusTreinos() {
               <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
             </div>
           </div>
-          <button
-            onClick={() => {
-              setFichaEditando(undefined);
-              setFichaFormOpen(true);
-            }}
-            className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-red-900/20"
-          >
-            + Nova Ficha
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setAssistenteOpen(true)}
+              className="rounded-xl border border-[var(--card-border)] bg-[var(--card)] px-4 py-2 text-sm font-semibold text-[var(--foreground)] hover:opacity-80 transition-opacity"
+            >
+              Montar meu treino
+            </button>
+            <button
+              onClick={() => {
+                setFichaEditando(undefined);
+                setFichaFormOpen(true);
+              }}
+              className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white hover:bg-[var(--accent-hover)] transition-colors shadow-lg shadow-red-900/20"
+            >
+              + Nova Ficha
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-4xl mx-auto p-4 pt-6">
+        {assistenteOpen && (
+          <div className="mb-6">
+            <AssistenteTreino
+              onSalvar={handleSalvarFichasGeradas}
+              onFechar={() => setAssistenteOpen(false)}
+            />
+          </div>
+        )}
         {activeTab === "treinos" && (
           <div className="space-y-6">
+            {!montado ? (
+              <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center">
+                <p className="text-sm text-[var(--muted)]">Carregando seus treinos...</p>
+              </div>
+            ) : (
+              <>
             <ChecklistDiario />
             <div className="flex justify-between items-center">
               <div>
@@ -198,6 +288,8 @@ export default function MeusTreinos() {
             )}
 
             <BlocoAbdominalCardio />
+              </>
+            )}
           </div>
         )}
 
@@ -222,7 +314,7 @@ export default function MeusTreinos() {
             {historico.length === 0 ? (
               <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-3">
                 <div className="w-16 h-16 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
-                  ðŸ“Š
+                  <BarChart3 className="w-6 h-6 mx-auto text-[var(--accent)]" />
                 </div>
                 <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum treino concluído</h3>
                 <p className="text-sm text-[var(--muted)]">Finalize um treino para registrar seu volume e evolução aqui.</p>
@@ -431,6 +523,119 @@ export default function MeusTreinos() {
                 )}
               </div>
             </div>
+
+            {/* Etapa 9 — Minha conta (login + assinatura + LGPD) */}
+            <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-4">
+              <div>
+                <h3 className="font-bold text-lg text-[var(--foreground)] mb-1">Minha conta</h3>
+                <p className="text-sm text-[var(--muted)]">
+                  E-mail: <span className="font-semibold text-[var(--foreground)]">{auth.usuario?.email ?? "—"}</span>
+                </p>
+                <p className="text-sm text-[var(--muted)]">
+                  Assinatura:{" "}
+                  <span className="font-semibold text-[var(--foreground)]">
+                    {auth.statusAssinatura === "ativa" ? "Ativa" : "Inativa"}
+                    {auth.detalheAssinatura?.emPeriodoIntro ? " (período de amostra)" : ""}
+                  </span>
+                </p>
+                {auth.detalheAssinatura?.proximaCobranca && (
+                  <p className="text-sm text-[var(--muted)]">
+                    Próxima cobrança:{" "}
+                    <span className="font-semibold text-[var(--foreground)]">
+                      {new Date(auth.detalheAssinatura.proximaCobranca).toLocaleDateString("pt-BR")}
+                    </span>
+                  </p>
+                )}
+                <p className="text-xs text-[var(--muted)] mt-1">
+                  Cobrança pela Google Play (R$ 1,99 nos 7 dias de amostra, depois R$ 19,90/mês). O app nunca vê seus dados de cartão.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void abrirGerenciamentoAssinatura()}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--card-border)] text-[var(--foreground)] font-semibold text-sm hover:opacity-80 border border-[var(--card-border)]"
+                >
+                  Gerenciar assinatura
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void auth.atualizarAssinatura()}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--card-border)] text-[var(--foreground)] font-semibold text-sm hover:opacity-80 border border-[var(--card-border)]"
+                >
+                  Atualizar status
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void auth.sair()}
+                  className="px-4 py-2.5 rounded-xl bg-[var(--card-border)] text-[var(--foreground)] font-semibold text-sm hover:opacity-80 border border-[var(--card-border)]"
+                >
+                  Sair da conta
+                </button>
+              </div>
+
+              <hr className="border-[var(--card-border)]" />
+
+              <div className="space-y-2">
+                <p className="text-sm text-[var(--muted)]">
+                  <a href="/privacidade" className="underline text-[var(--foreground)]">Política de Privacidade</a>
+                  {" · "}
+                  <a href="/termos" className="underline text-[var(--foreground)]">Termos de Uso</a>
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!auth.usuario) return;
+                      if (
+                        !confirm(
+                          "Solicitar a exclusão da sua conta e dos seus dados? A conta será apagada e você sairá do app. Seus treinos deste aparelho continuam aqui até você apagar os dados locais ou desinstalar o app."
+                        )
+                      ) {
+                        return;
+                      }
+                      setContaMsg("Enviando pedido...");
+                      solicitarExclusaoConta(auth.usuario.id)
+                        .then(() => {
+                          setContaMsg("Pedido registrado. Sua conta será excluída e você vai sair agora.");
+                          void auth.sair();
+                        })
+                        .catch((e: unknown) => {
+                          setContaMsg(e instanceof Error ? e.message : "Não foi possível registrar o pedido.");
+                        });
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-red-500/40 bg-red-500/10 text-red-400 font-semibold text-sm hover:opacity-80"
+                  >
+                    Solicitar exclusão da minha conta
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (
+                        !confirm(
+                          "Apagar TODOS os dados do IronTrack deste aparelho (fichas, histórico, dieta, pesos)? Isso também sai da sua conta neste aparelho. Não dá para desfazer."
+                        )
+                      ) {
+                        return;
+                      }
+                      try {
+                        window.localStorage.clear();
+                      } catch {
+                        // Sem localStorage, nada a apagar.
+                      }
+                      window.location.reload();
+                    }}
+                    className="px-4 py-2.5 rounded-xl border border-[var(--card-border)] text-[var(--foreground)] font-semibold text-sm hover:opacity-80"
+                  >
+                    Apagar dados locais deste aparelho
+                  </button>
+                </div>
+                {contaMsg !== "" && (
+                  <p className="text-sm text-[var(--muted)]">{contaMsg}</p>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </main>
@@ -445,5 +650,19 @@ export default function MeusTreinos() {
 
       <BottomNav activeTab={activeTab} setActiveTab={setActiveTab} />
     </div>
+  );
+}
+
+// Etapa 9 — o AuthProvider envolve o conteúdo para que o gate
+// (useAuth) funcione sem tocar em app/page.tsx. O CookieBanner
+// fica fora do provider porque só usa localStorage.
+export default function MeusTreinos() {
+  return (
+    <>
+      <AuthProvider>
+        <MeusTreinosConteudo />
+      </AuthProvider>
+      <CookieBanner />
+    </>
   );
 }

@@ -423,7 +423,10 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
                         {isAnimating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
                       </button>
                       <button
-                        onClick={() => setCurrentImageIndex((prev) => (prev === 0 ? 1 : 0))}
+                        onClick={() => {
+                          setIsAnimating(false);
+                          setCurrentImageIndex((prev) => (prev === 0 ? 1 : 0));
+                        }}
                         className="p-2 rounded-lg bg-[#262A34] text-[var(--muted)] hover:text-white transition-colors"
                         title="Alternar manualmente"
                       >
