@@ -1,20 +1,16 @@
-// Etapa 9 — Assinatura / LGPD.
 // Política de Privacidade do MDB Fit (Lei nº 13.709/2018 — LGPD).
 // Componente de conteúdo puro (sem hooks): é renderizado pela rota
-// app/privacidade/page.tsx e é o MESMO texto a publicar na listagem
-// da Play Store.
+// app/privacidade/page.tsx e é o MESMO texto publicado na listagem
+// da Play Store (inclui as instruções de exclusão de conta exigidas
+// pela Google Play).
 //
-// PLACEHOLDER: o CNPJ abaixo precisa ser preenchido pelo Mateus
-// quando abrir o MEI (ver etapa-9-assinatura.md, passo 5). O e-mail
-// já foi preenchido (matheuzbalbino@gmail.com, confirmado 2026-12-12).
+// Responsável: Mateus Donizete Balbino, pessoa física (sem CNPJ por
+// enquanto — quando abrir a ME, atualizar aqui).
 
 import React from "react";
 
-// PREENCHER QUANDO ABRIR O MEI — CNPJ do responsável pelo app.
-// O e-mail já está preenchido; o CNPJ fica pendente até a abertura
-// do MEI (Mateus confirmou 2026-12-12 que ainda não tem CNPJ nem MEI).
 export const CONTATO_PRIVACIDADE = "matheuzbalbino@gmail.com";
-export const CNPJ_RESPONSAVEL = "[SEU CNPJ — PREENCHER QUANDO ABRIR O MEI]";
+export const RESPONSAVEL_DADOS = "Mateus Donizete Balbino";
 
 export function PoliticaPrivacidade() {
   return (
@@ -24,9 +20,10 @@ export function PoliticaPrivacidade() {
           1. Quem somos
         </h2>
         <p>
-          O MDB Fit é um aplicativo de treino de musculação. Responsável
-          pelo tratamento dos dados: {CNPJ_RESPONSAVEL}. Contato do
-          responsável (encarregado): {CONTATO_PRIVACIDADE}.
+          O MDB Fit é um aplicativo de treino de musculação, desenvolvido por{" "}
+          {RESPONSAVEL_DADOS}. Responsável pelo tratamento dos dados:{" "}
+          {RESPONSAVEL_DADOS}. Contato do responsável (encarregado):{" "}
+          {CONTATO_PRIVACIDADE}.
         </p>
       </section>
 
@@ -106,7 +103,39 @@ export function PoliticaPrivacidade() {
 
       <section>
         <h2 className="font-bold text-lg text-[var(--foreground)] mb-2">
-          6. Seus direitos (LGPD, art. 18)
+          6. Como excluir sua conta e seus dados
+        </h2>
+        <p>Você pode excluir sua conta do MDB Fit de duas formas:</p>
+        <ul className="list-disc pl-5 space-y-1 mt-2">
+          <li>
+            <span className="font-semibold text-[var(--foreground)]">Dentro do app:</span>{" "}
+            abra o MDB Fit, vá em Configurações e toque em
+            &quot;Solicitar exclusão da minha conta&quot;. Confirme a
+            exclusão e pronto.
+          </li>
+          <li>
+            <span className="font-semibold text-[var(--foreground)]">Por e-mail:</span>{" "}
+            envie uma mensagem para {CONTATO_PRIVACIDADE} a partir do e-mail
+            cadastrado na conta, com o assunto &quot;Exclusão de conta MDB
+            Fit&quot;. Concluímos a exclusão em até 15 dias.
+          </li>
+        </ul>
+        <p className="mt-2">
+          Ao excluir a conta, apagamos definitivamente: seu e-mail de
+          cadastro, a data de aceite desta política e dos Termos de Uso e o
+          status da sua assinatura nos nossos registros. Os dados de treino
+          (peso, medidas, fichas, dieta e histórico) ficam apenas no seu
+          aparelho e são apagados ao desinstalar o app ou pelo botão
+          &quot;Apagar dados locais&quot; nas Configurações. Registros de
+          compra feitos pela Google Play são mantidos pelo Google conforme a
+          política dele; cancelar a assinatura é feito na Google Play, em
+          Assinaturas.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="font-bold text-lg text-[var(--foreground)] mb-2">
+          7. Seus direitos (LGPD, art. 18)
         </h2>
         <p>
           Você pode pedir a confirmação dos seus dados, o acesso a eles, a
@@ -119,7 +148,7 @@ export function PoliticaPrivacidade() {
 
       <section>
         <h2 className="font-bold text-lg text-[var(--foreground)] mb-2">
-          7. Segurança
+          8. Segurança
         </h2>
         <p>
           Acesso aos dados só com login; cada usuário só vê os próprios dados
@@ -131,7 +160,7 @@ export function PoliticaPrivacidade() {
 
       <section>
         <h2 className="font-bold text-lg text-[var(--foreground)] mb-2">
-          8. Mudanças nesta política
+          9. Mudanças nesta política
         </h2>
         <p>
           Se esta política mudar, avisamos no app antes da mudança valer.
