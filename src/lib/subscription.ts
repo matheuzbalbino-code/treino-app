@@ -1,19 +1,19 @@
-// Etapa 9 — Assinatura.
+﻿// Etapa 9 â€” Assinatura.
 // Fonte da verdade do pagamento: o Play Billing no aparelho
-// (plugin getPurchases a cada abertura). O Supabase guarda só um
+// (plugin getPurchases a cada abertura). O Supabase guarda sÃ³ um
 // ESPELHO (tabela `assinaturas`) usado como fallback quando o
-// aparelho está offline. O app NUNCA vê dados de cartão.
+// aparelho estÃ¡ offline. O app NUNCA vÃª dados de cartÃ£o.
 //
 // Regra travada (v1): os dados de treino CONTINUAM em localStorage.
-// Nada de fichas/histórico migra para o Supabase neste pacote —
+// Nada de fichas/histÃ³rico migra para o Supabase neste pacote â€”
 // risco zero de perda de dados.
 
 import { Capacitor } from "@capacitor/core";
 import { getSupabase } from "./supabase";
 
 // ---------------------------------------------------------------------------
-// Identificadores — VALORES SUGERIDOS que o Mateus cria no Play Console.
-// Não são credenciais existentes: o produto ainda não existe.
+// Identificadores â€” VALORES SUGERIDOS que o Mateus cria no Play Console.
+// NÃ£o sÃ£o credenciais existentes: o produto ainda nÃ£o existe.
 // Criar exatamente com estes IDs (ver etapa-9-assinatura.md, passo 4).
 // ---------------------------------------------------------------------------
 export const PRODUCT_ID = "irontrack_mensal";
@@ -28,11 +28,11 @@ export type StatusAssinatura = "ativa" | "inativa";
 
 export interface ResultadoAssinatura {
   status: StatusAssinatura;
-  /** De onde veio a decisão: Play, espelho do Supabase, simulação de dev, acesso liberado (tester) ou ausência de compra. */
+  /** De onde veio a decisÃ£o: Play, espelho do Supabase, simulaÃ§Ã£o de dev, acesso liberado (tester) ou ausÃªncia de compra. */
   fonte: "play" | "espelho" | "simulacao" | "tester" | "sem-compra";
-  /** true quando a assinatura ativa está no período da oferta introdutória (R$ 1,99 / 7 dias). */
+  /** true quando a assinatura ativa estÃ¡ no perÃ­odo da oferta introdutÃ³ria (R$ 1,99 / 7 dias). */
   emPeriodoIntro: boolean;
-  /** Próxima cobrança (ISO) quando conhecida — no Android o plugin não informa a data de expiração. */
+  /** PrÃ³xima cobranÃ§a (ISO) quando conhecida â€” no Android o plugin nÃ£o informa a data de expiraÃ§Ã£o. */
   proximaCobranca: string | null;
   purchaseToken: string | null;
 }
@@ -46,15 +46,15 @@ const INATIVA: ResultadoAssinatura = {
 };
 
 // ---------------------------------------------------------------------------
-// Acesso liberado (tester / dono) — NÃO é assinatura paga.
+// Acesso liberado (tester / dono) â€” NÃƒO Ã© assinatura paga.
 // E-mails nesta lista passam direto pelo paywall, sem comprar nada.
-// É a "versão especial" do dono do app: ele usa tudo sem pagar a
-// própria assinatura. Para liberar mais alguém (ex.: Renan, professor),
+// Ã‰ a "versÃ£o especial" do dono do app: ele usa tudo sem pagar a
+// prÃ³pria assinatura. Para liberar mais alguÃ©m (ex.: Renan, professor),
 // basta adicionar o e-mail dele na lista abaixo. Todo o resto do app
-// continua igual — quem não está na lista cai no paywall normal.
-// A verificação é pelo e-mail da conta logada; funciona na web e no app.
+// continua igual â€” quem nÃ£o estÃ¡ na lista cai no paywall normal.
+// A verificaÃ§Ã£o Ã© pelo e-mail da conta logada; funciona na web e no app.
 // ---------------------------------------------------------------------------
-export const EMAILS_TESTER = ["matheuz55@hotmail.com", "leoaguiar78@gmail.com", "matheuzbalbino@gmail.com"];
+export const EMAILS_TESTER = ["matheusbalb@outlook.com", "leoaguiar78@gmail.com", "matheuzbalbino@gmail.com"];
 
 export function isEmailTester(email: string | null | undefined): boolean {
   if (!email) return false;
@@ -62,13 +62,13 @@ export function isEmailTester(email: string | null | undefined): boolean {
 }
 
 // ---------------------------------------------------------------------------
-// Simulação de desenvolvimento — SOMENTE local, NUNCA na loja.
-// Só vale quando TODAS as condições forem verdadeiras:
+// SimulaÃ§Ã£o de desenvolvimento â€” SOMENTE local, NUNCA na loja.
+// SÃ³ vale quando TODAS as condiÃ§Ãµes forem verdadeiras:
 //   1. .env.local tem NEXT_PUBLIC_IRONTRACK_DEV_SIMULACAO=1
-//      (nunca colocar essa variável no deploy/Vercel), E
-//   2. o app NÃO está rodando no build nativo da loja.
-// O estado simulado fica em localStorage (chave abaixo) e é lido
-// só nesse modo. Na Play, a simulação não existe.
+//      (nunca colocar essa variÃ¡vel no deploy/Vercel), E
+//   2. o app NÃƒO estÃ¡ rodando no build nativo da loja.
+// O estado simulado fica em localStorage (chave abaixo) e Ã© lido
+// sÃ³ nesse modo. Na Play, a simulaÃ§Ã£o nÃ£o existe.
 // ---------------------------------------------------------------------------
 const CHAVE_SIMULACAO = "irontrack_dev_assinatura";
 
@@ -91,13 +91,13 @@ export function lerSimulacaoLocal(): "ativa" | "inativa" | null {
   }
 }
 
-/** Usado só na tela de teste local (ver etapa-9-assinatura.md). */
+/** Usado sÃ³ na tela de teste local (ver etapa-9-assinatura.md). */
 export function definirSimulacaoLocal(valor: "ativa" | "inativa" | null): void {
   try {
     if (valor === null) window.localStorage.removeItem(CHAVE_SIMULACAO);
     else window.localStorage.setItem(CHAVE_SIMULACAO, valor);
   } catch {
-    // localStorage indisponível: a simulação simplesmente não persiste.
+    // localStorage indisponÃ­vel: a simulaÃ§Ã£o simplesmente nÃ£o persiste.
   }
 }
 
@@ -145,16 +145,16 @@ export async function sincronizarEspelho(
 }
 
 // ---------------------------------------------------------------------------
-// Verificação principal — chamada a cada abertura do app.
-// Ordem: simulação de dev → acesso liberado (tester) → Play Billing →
-// espelho (fallback offline). A simulação vem antes de propósito: com
-// ela ligada dá para testar o paywall mesmo sendo tester.
+// VerificaÃ§Ã£o principal â€” chamada a cada abertura do app.
+// Ordem: simulaÃ§Ã£o de dev â†’ acesso liberado (tester) â†’ Play Billing â†’
+// espelho (fallback offline). A simulaÃ§Ã£o vem antes de propÃ³sito: com
+// ela ligada dÃ¡ para testar o paywall mesmo sendo tester.
 // ---------------------------------------------------------------------------
 export async function verificarAssinatura(
   userId: string | null,
   email?: string | null
 ): Promise<ResultadoAssinatura> {
-  // 1. Simulação de dev (local, fora da loja).
+  // 1. SimulaÃ§Ã£o de dev (local, fora da loja).
   if (isSimulacaoDevHabilitada()) {
     const simulado = lerSimulacaoLocal();
     if (simulado !== null) {
@@ -169,7 +169,7 @@ export async function verificarAssinatura(
     return { ...INATIVA, fonte: "simulacao" };
   }
 
-  // 1b. Acesso liberado (tester / dono) — passa direto, sem paywall.
+  // 1b. Acesso liberado (tester / dono) â€” passa direto, sem paywall.
   if (isEmailTester(email)) {
     return {
       status: "ativa",
@@ -180,7 +180,7 @@ export async function verificarAssinatura(
     };
   }
 
-  // 2. Play Billing no aparelho (só existe no build nativo).
+  // 2. Play Billing no aparelho (sÃ³ existe no build nativo).
   try {
     const { consultarComprasPlay } = await import("./billing");
     const play = await consultarComprasPlay();
@@ -199,9 +199,9 @@ export async function verificarAssinatura(
     // Sem Billing (web/localhost ou erro): cai para o espelho abaixo.
   }
 
-  // 3. Espelho no Supabase — fallback offline / web.
-  // Só confia no espelho se ele foi atualizado há menos de 24h;
-  // espelho velho não libera ninguém (volta para o paywall).
+  // 3. Espelho no Supabase â€” fallback offline / web.
+  // SÃ³ confia no espelho se ele foi atualizado hÃ¡ menos de 24h;
+  // espelho velho nÃ£o libera ninguÃ©m (volta para o paywall).
   if (userId) {
     const espelho = await buscarEspelho(userId);
     if (espelho && espelho.status === "ativa") {
@@ -220,3 +220,4 @@ export async function verificarAssinatura(
 
   return INATIVA;
 }
+
