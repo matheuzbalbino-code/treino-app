@@ -72,7 +72,7 @@ export function AuthForm() {
 
   const titulo =
     modo === "login"
-      ? "Entrar no IronTrack"
+      ? "Entrar no MDB Fit"
       : modo === "cadastro"
         ? "Criar sua conta"
         : "Recuperar senha";
@@ -240,7 +240,7 @@ function TelaAuth({
     <div className="min-h-screen pb-24 bg-[var(--background)] flex items-start justify-center px-4 pt-16">
       <div className="w-full max-w-md bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-5">
         <div>
-          <h1 className="font-bold text-2xl text-[var(--foreground)]">IronTrack</h1>
+          <h1 className="font-bold text-2xl text-[var(--foreground)]">MDB Fit</h1>
           <h2 className="font-bold text-lg text-[var(--foreground)] mt-2">{titulo}</h2>
           <p className="text-sm text-[var(--muted)] mt-1">{subtitulo}</p>
         </div>

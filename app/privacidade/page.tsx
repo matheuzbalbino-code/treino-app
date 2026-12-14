@@ -17,7 +17,7 @@ export default function PaginaPrivacidade() {
             ← Voltar para o app
           </a>
           <h1 className="font-bold text-2xl text-[var(--foreground)] mt-3">
-            Política de Privacidade — IronTrack
+            Política de Privacidade — MDB Fit
           </h1>
         </div>
         <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6">

@@ -58,7 +58,7 @@ export function InstallPWA() {
           <Download className="h-4 w-4 shrink-0 text-[var(--accent)]" />
           {deferredPrompt ? (
             <span className="text-[var(--foreground)]">
-              Instale o <strong>IronTrack</strong> no seu celular para acesso rápido offline.
+              Instale o <strong>MDB Fit</strong> no seu celular para acesso rápido offline.
             </span>
           ) : (
             <span className="text-[var(--foreground)] flex flex-wrap items-center gap-1">

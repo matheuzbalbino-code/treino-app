@@ -1,5 +1,5 @@
 // Etapa 9 — Assinatura / LGPD.
-// Política de Privacidade do IronTrack (Lei nº 13.709/2018 — LGPD).
+// Política de Privacidade do MDB Fit (Lei nº 13.709/2018 — LGPD).
 // Componente de conteúdo puro (sem hooks): é renderizado pela rota
 // app/privacidade/page.tsx e é o MESMO texto a publicar na listagem
 // da Play Store.
@@ -24,7 +24,7 @@ export function PoliticaPrivacidade() {
           1. Quem somos
         </h2>
         <p>
-          O IronTrack é um aplicativo de treino de musculação. Responsável
+          O MDB Fit é um aplicativo de treino de musculação. Responsável
           pelo tratamento dos dados: {CNPJ_RESPONSAVEL}. Contato do
           responsável (encarregado): {CONTATO_PRIVACIDADE}.
         </p>

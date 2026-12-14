@@ -117,7 +117,7 @@ export function Paywall() {
     <div className="min-h-screen pb-24 bg-[var(--background)] flex items-start justify-center px-4 pt-10">
       <div className="w-full max-w-md bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-5">
         <div>
-          <h1 className="font-bold text-2xl text-[var(--foreground)]">IronTrack</h1>
+          <h1 className="font-bold text-2xl text-[var(--foreground)]">MDB Fit</h1>
           <h2 className="font-bold text-lg text-[var(--foreground)] mt-2">
             Assine para treinar
           </h2>
@@ -191,7 +191,7 @@ export function Paywall() {
             <p className="text-sm text-[var(--muted)]">
               Você está na versão web. A compra é feita dentro do app Android,
               com o cartão da sua conta Google — o app nunca vê nem guarda
-              dados de cartão. Baixe o IronTrack na Play Store para assinar.
+              dados de cartão. Baixe o MDB Fit na Play Store para assinar.
             </p>
             <button
               type="button"
@@ -207,7 +207,7 @@ export function Paywall() {
           <p>
             <span className="font-bold text-[var(--foreground)]">Cancelar é fácil:</span>{" "}
             Play Store → sua foto → Pagamentos e assinaturas → Assinaturas →
-            IronTrack → Cancelar. Ou toque em{" "}
+            MDB Fit → Cancelar. Ou toque em{" "}
             <button
               type="button"
               onClick={() => void abrirGerenciamentoAssinatura()}

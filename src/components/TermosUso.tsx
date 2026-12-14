@@ -1,5 +1,5 @@
 // Etapa 9 — Assinatura / LGPD.
-// Termos de Uso do IronTrack.
+// Termos de Uso do MDB Fit.
 // Componente de conteúdo puro (sem hooks): é renderizado pela rota
 // app/termos/page.tsx e é o MESMO texto a publicar na listagem
 // da Play Store.
@@ -15,10 +15,10 @@ export function TermosUso() {
     <article className="space-y-6 text-sm leading-relaxed text-[var(--muted)]">
       <section>
         <h2 className="font-bold text-lg text-[var(--foreground)] mb-2">
-          1. O que é o IronTrack
+          1. O que é o MDB Fit
         </h2>
         <p>
-          O IronTrack é um aplicativo de treino de musculação: fichas de
+          O MDB Fit é um aplicativo de treino de musculação: fichas de
           treino, assistente de montagem de treino, demonstração de
           exercícios, dieta, evolução e histórico. O uso do app exige conta
           (e-mail e senha) e assinatura ativa.
@@ -45,7 +45,7 @@ export function TermosUso() {
           </li>
           <li>
             A cobrança é feita pela Google Play, com o cartão da sua conta
-            Google. O IronTrack nunca vê, pede ou guarda dados de cartão.
+            Google. O MDB Fit nunca vê, pede ou guarda dados de cartão.
           </li>
         </ul>
       </section>
@@ -57,7 +57,7 @@ export function TermosUso() {
         <p>
           Você cancela quando quiser, sem multa e sem precisar falar com
           ninguém: Play Store → sua foto → Pagamentos e assinaturas →
-          Assinaturas → IronTrack → Cancelar. Também dá para abrir essa
+          Assinaturas → MDB Fit → Cancelar. Também dá para abrir essa
           tela pelo botão &quot;Gerenciar assinatura&quot; dentro do app
           (aba Configurações ou tela de assinatura).
         </p>
@@ -76,7 +76,7 @@ export function TermosUso() {
         <p>
           O reembolso segue a política da Google Play: Play Store → sua foto
           → Pagamentos e assinaturas → Orçamento e histórico → selecione a
-          cobrança do IronTrack e peça o reembolso. A decisão e o estorno são
+          cobrança do MDB Fit e peça o reembolso. A decisão e o estorno são
           da Google. Dúvidas: fale com a gente pelo e-mail{" "}
           {CONTATO_PRIVACIDADE}.
         </p>
@@ -105,7 +105,7 @@ export function TermosUso() {
           mas não substitui um profissional de educação física nem uma
           avaliação médica. Treine com orientação, respeite seus limites e
           procure um médico antes de começar ou mudar o treino se tiver
-          alguma condição de saúde. O IronTrack não se responsabiliza por
+          alguma condição de saúde. O MDB Fit não se responsabiliza por
           lesões causadas por treino feito sem acompanhamento.
         </p>
       </section>

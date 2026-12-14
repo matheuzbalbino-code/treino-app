@@ -44,7 +44,7 @@ export function CookieBanner() {
         <p className="text-sm text-[var(--foreground)]">
           <span className="font-bold">Cookies e privacidade. </span>
           <span className="text-[var(--muted)]">
-            O IronTrack usa só o essencial para funcionar (login e seus
+            O MDB Fit usa só o essencial para funcionar (login e seus
             treinos neste aparelho). Não usamos analytics nem rastreamento
             hoje — se um dia usarmos, só ligamos depois do seu aceite aqui.
             Veja a{" "}

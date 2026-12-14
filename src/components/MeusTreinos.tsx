@@ -145,7 +145,7 @@ function MeusTreinosConteudo() {
     return (
       <div className="min-h-screen pb-24 bg-[var(--background)] flex items-start justify-center px-4 pt-16">
         <div className="w-full max-w-md bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-6 space-y-3">
-          <h1 className="font-bold text-2xl text-[var(--foreground)]">IronTrack</h1>
+          <h1 className="font-bold text-2xl text-[var(--foreground)]">MDB Fit</h1>
           <h2 className="font-bold text-lg text-[var(--foreground)]">Falta configurar o login</h2>
           <p className="text-sm text-[var(--muted)]">
             O app precisa do Supabase configurado para o login funcionar.
@@ -197,7 +197,7 @@ function MeusTreinosConteudo() {
             </div>
             <div>
               <h1 className="font-bold text-lg tracking-tight text-[var(--foreground)]">
-                IronTrack PWA
+                MDB Fit PWA
               </h1>
               <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
             </div>
@@ -429,7 +429,7 @@ function MeusTreinosConteudo() {
                       try {
                         const json = JSON.parse(event.target?.result as string);
                         if (!json || typeof json !== "object" || Array.isArray(json)) {
-                          alert("Arquivo inválido: não é um backup do IronTrack.");
+                          alert("Arquivo inválido: não é um backup do MDB Fit.");
                           return;
                         }
                         if (json.versao && json.versao !== "1.0" && json.versao !== "2.0") {
@@ -614,7 +614,7 @@ function MeusTreinosConteudo() {
                     onClick={() => {
                       if (
                         !confirm(
-                          "Apagar TODOS os dados do IronTrack deste aparelho (fichas, histórico, dieta, pesos)? Isso também sai da sua conta neste aparelho. Não dá para desfazer."
+                          "Apagar TODOS os dados do MDB Fit deste aparelho (fichas, histórico, dieta, pesos)? Isso também sai da sua conta neste aparelho. Não dá para desfazer."
                         )
                       ) {
                         return;

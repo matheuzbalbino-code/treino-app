@@ -18,13 +18,13 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "IronTrack — Treino & Dieta",
+  title: "MDB Fit — Treino & Dieta",
   description: "Aplicativo de treino de musculação, execução, dieta e evolução",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "IronTrack",
+    title: "MDB Fit",
   },
   icons: {
     icon: "/icon-192.png",

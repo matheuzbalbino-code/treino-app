@@ -1,6 +1,6 @@
 {
-  "name": "IronTrack — Treino & Dieta",
-  "short_name": "IronTrack",
+  "name": "MDB Fit — Treino & Dieta",
+  "short_name": "MDB Fit",
   "description": "Aplicativo de treino de musculação, execução, dieta e evolução",
   "start_url": "/",
   "display": "standalone",
