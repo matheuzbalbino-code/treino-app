@@ -54,7 +54,7 @@ const INATIVA: ResultadoAssinatura = {
 // continua igual — quem não está na lista cai no paywall normal.
 // A verificação é pelo e-mail da conta logada; funciona na web e no app.
 // ---------------------------------------------------------------------------
-export const EMAILS_TESTER = ["matheuzbalbino@gmail.com"];
+export const EMAILS_TESTER = ["leoaguiar78@gmail.com", "matheuzbalbino@gmail.com"];
 
 export function isEmailTester(email: string | null | undefined): boolean {
   if (!email) return false;
