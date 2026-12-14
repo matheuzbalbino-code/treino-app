@@ -61,7 +61,9 @@ export function Paywall() {
         setCarregandoOferta(false);
       })
       .catch(() => {
-        if (ativo) setCarregandoOferta(false);
+        if (!ativo) return;
+        setCarregandoOferta(false);
+        setErro("Não consegui carregar os preços da Play Store agora. Confira a internet, feche e abra o app de novo — se persistir, tente mais tarde.");
       });
     return () => {
       ativo = false;

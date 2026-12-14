@@ -69,6 +69,15 @@ export function isPlataformaNativa(): boolean {
   }
 }
 
+function comTimeout<T>(promessa: Promise<T>, ms: number, rotulo: string): Promise<T> {
+  return Promise.race([
+    promessa,
+    new Promise<T>((_, reject) =>
+      setTimeout(() => reject(new Error("Tempo esgotado ao falar com a Play Store (" + rotulo + "). Verifique a internet e tente de novo.")), ms)
+    ),
+  ]);
+}
+
 async function carregarPlugin() {
   // Import dinâmico: fora do app nativo, o plugin nunca é carregado.
   const mod = await import("@capgo/native-purchases");
@@ -146,10 +155,14 @@ export async function carregarOfertas(): Promise<{
 }> {
   if (!isPlataformaNativa()) return { intro: null, base: null };
   const { NativePurchases, PURCHASE_TYPE } = await carregarPlugin();
-  const { products } = await NativePurchases.getProducts({
-    productIdentifiers: [PRODUCT_ID],
-    productType: PURCHASE_TYPE.SUBS,
-  });
+  const { products } = await comTimeout(
+    NativePurchases.getProducts({
+      productIdentifiers: [PRODUCT_ID],
+      productType: PURCHASE_TYPE.SUBS,
+    }),
+    12000,
+    "preços"
+  );
   const lista = (products ?? []) as unknown as ProdutoLoja[];
   // No Android, getProducts() devolve uma entrada por oferta elegível:
   // a oferta introdutória tem offerId = INTRO_OFFER_ID e a base tem
