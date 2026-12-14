@@ -197,7 +197,7 @@ function MeusTreinosConteudo() {
             </div>
             <div>
               <h1 className="font-bold text-lg tracking-tight text-[var(--foreground)]">
-                MDB Fit PWA
+                MDB Fit
               </h1>
               <p className="text-xs text-[var(--muted)]">Seu treino de musculação</p>
             </div>
