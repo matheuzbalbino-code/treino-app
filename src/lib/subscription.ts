@@ -1,4 +1,4 @@
-﻿// Etapa 9 â€” Assinatura.
+// Etapa 9 â€” Assinatura.
 // Fonte da verdade do pagamento: o Play Billing no aparelho
 // (plugin getPurchases a cada abertura). O Supabase guarda sÃ³ um
 // ESPELHO (tabela `assinaturas`) usado como fallback quando o
@@ -54,7 +54,7 @@ const INATIVA: ResultadoAssinatura = {
 // continua igual â€” quem nÃ£o estÃ¡ na lista cai no paywall normal.
 // A verificaÃ§Ã£o Ã© pelo e-mail da conta logada; funciona na web e no app.
 // ---------------------------------------------------------------------------
-export const EMAILS_TESTER = ["matheusbalb@outlook.com", "leoaguiar78@gmail.com", "matheuzbalbino@gmail.com"];
+export const EMAILS_TESTER = ["doresjuana@gmail.com", "marques19121991@gmail.com", "miguelluispiperbalbino@gmail.com", "renancarvalho.fpf@gmail.com", "serrano90289@gmail.com", "mucatanaka@gmail.com", "mikamiguel2208@gmail.com", "pedtibia@gmail.com", "gabrielfantini2016@gmail.com", "williamaparecidoribeiro1504@gmail.com", "jhowhique478@gmail.com", "daniel.esp.bar@gmail.com", "gazozaholand@gmail.com", "galaxxi165@gmail.com", "maicow.guima@gmail.com", "matik2564@gmail.com", "murilo.pqt954@gmail.com", "a.rikardop@gmail.com", "gabi.piovezan89@gmail.com", "guilherme.lima.domingues90@gmail.com", "matheusbalb@outlook.com", "leoaguiar78@gmail.com", "matheuzbalbino@gmail.com"];
 
 export function isEmailTester(email: string | null | undefined): boolean {
   if (!email) return false;
