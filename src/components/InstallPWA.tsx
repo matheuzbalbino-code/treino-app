@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
+import { Capacitor } from "@capacitor/core";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -14,6 +15,26 @@ export function InstallPWA() {
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      // Dentro do app da Play Store não existe PWA: o service worker
+      // só prendia a versão antiga em cache e os testadores nunca
+      // recebiam a atualização. Desregistra qualquer service worker
+      // que tenha ficado de versões anteriores e limpa os caches.
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .getRegistrations()
+          .then((registros) => registros.forEach((r) => r.unregister()))
+          .catch(() => {});
+      }
+      if ("caches" in window) {
+        caches
+          .keys()
+          .then((nomes) => Promise.all(nomes.map((n) => caches.delete(n))))
+          .catch(() => {});
+      }
+      return;
+    }
+
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     }
