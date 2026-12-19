@@ -20,8 +20,9 @@ import { useRefeicoesDia } from "../lib/refeicoesDia";
 import { sincronizarCaloriasChecklist, hojeISO } from "../lib/checklist";
 import {
   calcularAguaDiariaMl,
+  calcularAjusteCalorico,
   calcularDiasParaMeta,
-  calcularMetaDiaria,
+  calcularMetaPorObjetivo,
   calcularPerdaKgEmDias,
   calcularPesoEstimado,
   calcularProteinaDiaria,
@@ -29,6 +30,8 @@ import {
   classificarImpactoRefeicao,
   formatarLitros,
   NIVEIS_ATIVIDADE,
+  OBJETIVOS_DIETA,
+  type ObjetivoDieta,
 } from "../lib/nutrition";
 import {
   ALIMENTOS_DEFICIT,
@@ -73,6 +76,15 @@ const COR_IMPACTO: Record<string, string> = {
   positivo: "#4CAF50",
   neutro: "#FF9800",
   negativo: "#E11D48",
+};
+
+const ORIENTACAO_OBJETIVO: Record<ObjetivoDieta, string> = {
+  perder:
+    "Meta abaixo do seu gasto (déficit) para perder gordura, com proteína alta para preservar o músculo enquanto o peso desce.",
+  manter:
+    "Meta igual ao seu gasto diário para manter o peso, com proteína suficiente para segurar a massa muscular.",
+  ganhar:
+    "Meta um pouco acima do seu gasto (superávit leve de +300 kcal) com proteína alta e treino pesado: ganho de massa limpo e gradual, sem acumular gordura à toa.",
 };
 
 function Chip({ children, cor }: { children: ReactNode; cor: string }) {
@@ -124,15 +136,21 @@ export function Dieta() {
   const [carboRefeicao, setCarboRefeicao] = useState("");
   const [periodoDias, setPeriodoDias] = useState(30);
 
+  const objetivo: ObjetivoDieta = dados.objetivoDieta ?? "perder";
+  const ajusteCalorico = calcularAjusteCalorico(objetivo, dados.deficitDiario);
+
   const tdee = useMemo(
     () => calcularTDEE(dados.pesoAtual, dados.nivelAtividade),
     [dados.pesoAtual, dados.nivelAtividade]
   );
   const metaDiaria = useMemo(
-    () => calcularMetaDiaria(tdee, dados.deficitDiario),
-    [tdee, dados.deficitDiario]
+    () => calcularMetaPorObjetivo(tdee, objetivo, dados.deficitDiario),
+    [tdee, objetivo, dados.deficitDiario]
   );
-  const proteinaDiaria = useMemo(() => calcularProteinaDiaria(dados.pesoAtual), [dados.pesoAtual]);
+  const proteinaDiaria = useMemo(
+    () => calcularProteinaDiaria(dados.pesoAtual, objetivo),
+    [dados.pesoAtual, objetivo]
+  );
   const aguaMl = useMemo(() => calcularAguaDiariaMl(dados.pesoAtual), [dados.pesoAtual]);
   const diasParaMeta = useMemo(
     () => calcularDiasParaMeta(dados.pesoAtual, dados.pesoMeta, dados.deficitDiario),
@@ -214,7 +232,36 @@ export function Dieta() {
           Dieta
         </h2>
         <p className="text-sm text-[var(--muted)]">
-          Refeições, sobremesas, cheats e déficit — tudo calculado com os seus dados
+          Refeições, sobremesas, cheats e metas — tudo calculado com os seus dados e o seu objetivo
+        </p>
+      </div>
+
+      <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-3">
+        <span className="block text-[11px] font-semibold text-[var(--muted)]">
+          Seu objetivo
+        </span>
+        <div className="flex gap-2">
+          {OBJETIVOS_DIETA.map((o) => (
+            <button
+              key={o.key}
+              onClick={() => setDados({ ...dados, objetivoDieta: o.key })}
+              className={`flex-1 rounded-xl border px-2 py-2.5 text-center transition-colors ${
+                objetivo === o.key
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "border-[var(--card-border)] bg-[var(--background)] text-[var(--muted)]"
+              }`}
+            >
+              <div className="text-xs font-bold">{o.label}</div>
+              <div className="mt-0.5 text-[10px] opacity-80">{o.descricao}</div>
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-[var(--muted)] leading-relaxed">
+          {ORIENTACAO_OBJETIVO[objetivo]}
+        </p>
+        <p className="text-[11px] text-[var(--muted)] leading-relaxed">
+          Sugestão geral calculada a partir dos dados que você informou. Não substitui o
+          acompanhamento de um nutricionista.
         </p>
       </div>
 
@@ -223,7 +270,15 @@ export function Dieta() {
         <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
         <CartaoResumo label="PROTEÍNA / DIA" valor={`${proteinaDiaria} g`} cor="#2196F3" />
         <CartaoResumo label="ÁGUA / DIA" valor={formatarLitros(aguaMl)} cor="#2196F3" />
-        <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
+        {objetivo === "perder" ? (
+          <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
+        ) : (
+          <CartaoResumo
+            label="AJUSTE"
+            valor={`${ajusteCalorico > 0 ? "+" : ""}${ajusteCalorico} kcal`}
+            cor="#E11D48"
+          />
+        )}
       </div>
 
       <div className="overflow-x-auto pb-1">
@@ -600,7 +655,15 @@ export function Dieta() {
 
           <div className="flex flex-wrap gap-2">
             <CartaoResumo label="SEU TDEE" valor={`${tdee} kcal`} cor="#9C27B0" />
-            <CartaoResumo label="DÉFICIT ATUAL" valor={`${dados.deficitDiario} kcal`} cor="#E11D48" />
+            <CartaoResumo
+              label={objetivo === "perder" ? "DÉFICIT ATUAL" : "AJUSTE DO OBJETIVO"}
+              valor={
+                objetivo === "perder"
+                  ? `${dados.deficitDiario} kcal`
+                  : `${ajusteCalorico > 0 ? "+" : ""}${ajusteCalorico} kcal`
+              }
+              cor="#E11D48"
+            />
             <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
           </div>
 
@@ -805,27 +868,43 @@ export function Dieta() {
                   className="w-full rounded-xl border border-[var(--card-border)] bg-[var(--background)] px-3 py-2.5 text-sm font-bold text-[var(--foreground)] placeholder:text-[var(--muted)] focus:border-[var(--accent)] focus:outline-none"
                 />
               </label>
-              <div className="block">
-                <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
-                  Déficit diário: <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal</strong>
-                </span>
-                <input
-                  type="range"
-                  min={100}
-                  max={700}
-                  step={50}
-                  value={dados.deficitDiario}
-                  onChange={(e) => setDados({ ...dados, deficitDiario: Number(e.target.value) })}
-                  className="mt-2 w-full cursor-pointer"
-                  style={{ accentColor: "var(--accent)" }}
-                />
-                <div className="mt-1 flex justify-between text-[9px] text-[var(--muted)]">
-                  <span>100 (leve)</span>
-                  <span>300 (ideal)</span>
-                  <span>500 (moderado)</span>
-                  <span>700 (alto)</span>
+              {objetivo === "perder" ? (
+                <div className="block">
+                  <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
+                    Déficit diário: <strong className="text-[var(--foreground)]">{dados.deficitDiario} kcal</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={100}
+                    max={700}
+                    step={50}
+                    value={dados.deficitDiario}
+                    onChange={(e) => setDados({ ...dados, deficitDiario: Number(e.target.value) })}
+                    className="mt-2 w-full cursor-pointer"
+                    style={{ accentColor: "var(--accent)" }}
+                  />
+                  <div className="mt-1 flex justify-between text-[9px] text-[var(--muted)]">
+                    <span>100 (leve)</span>
+                    <span>300 (ideal)</span>
+                    <span>500 (moderado)</span>
+                    <span>700 (alto)</span>
+                  </div>
                 </div>
-              </div>
+              ) : (
+                <div className="block">
+                  <span className="mb-1 block text-[11px] font-semibold text-[var(--muted)]">
+                    Ajuste do objetivo:{" "}
+                    <strong className="text-[var(--foreground)]">
+                      {ajusteCalorico > 0 ? `+${ajusteCalorico}` : ajusteCalorico} kcal
+                    </strong>
+                  </span>
+                  <p className="mt-1 text-[11px] text-[var(--muted)] leading-relaxed">
+                    {objetivo === "manter"
+                      ? "Manutenção: sua meta é comer no seu gasto diário (TDEE), sem déficit nem superávit."
+                      : "Ganho de massa: superávit leve e fixo de +300 kcal acima do seu gasto diário (TDEE)."}
+                  </p>
+                </div>
+              )}
             </div>
 
             <div>
@@ -855,7 +934,15 @@ export function Dieta() {
             <CartaoResumo label="TDEE EST." valor={`${tdee} kcal`} cor="#9C27B0" />
             <CartaoResumo label="META DIÁRIA" valor={`${metaDiaria} kcal`} cor="#4CAF50" />
             <CartaoResumo label="PROTEÍNA" valor={`${proteinaDiaria} g/dia`} cor="#2196F3" />
-            <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
+            {objetivo === "perder" ? (
+              <CartaoResumo label="META EM" valor={`${diasParaMeta} dias`} cor="#E11D48" />
+            ) : (
+              <CartaoResumo
+                label="AJUSTE"
+                valor={`${ajusteCalorico > 0 ? "+" : ""}${ajusteCalorico} kcal`}
+                cor="#E11D48"
+              />
+            )}
           </div>
 
           <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-3">
@@ -956,6 +1043,7 @@ export function Dieta() {
             )}
           </div>
 
+          {objetivo === "perder" && (
           <div className="rounded-2xl border border-[var(--card-border)] bg-[var(--card)] p-4 space-y-3">
             <h3 className="font-bold text-base text-[var(--foreground)]">
               Simulador: quanto perco em X dias?
@@ -1001,6 +1089,7 @@ export function Dieta() {
               1 kg de gordura ≈ 7.700 kcal. Déficit ideal: 300–500 kcal/dia.
             </p>
           </div>
+          )}
         </div>
       )}
     </div>

@@ -1,4 +1,6 @@
-﻿export type NivelAtividade = "sedentario" | "moderado" | "ativo" | "muito_ativo";
+export type NivelAtividade = "sedentario" | "moderado" | "ativo" | "muito_ativo";
+
+export type ObjetivoDieta = "perder" | "manter" | "ganhar";
 
 export interface DadosUsuario {
   pesoAtual: number;
@@ -6,6 +8,9 @@ export interface DadosUsuario {
   alturaCm: number | null;
   deficitDiario: number;
   nivelAtividade: NivelAtividade;
+  // Opcional para não quebrar dados já salvos no aparelho.
+  // Ausência = "perder" (comportamento original da dieta).
+  objetivoDieta?: ObjetivoDieta;
 }
 
 export const DADOS_PADRAO: DadosUsuario = {
@@ -14,6 +19,7 @@ export const DADOS_PADRAO: DadosUsuario = {
   alturaCm: 175,
   deficitDiario: 500,
   nivelAtividade: "moderado",
+  objetivoDieta: "perder",
 };
 
 export const NIVEIS_ATIVIDADE: {
@@ -28,6 +34,16 @@ export const NIVEIS_ATIVIDADE: {
   { key: "muito_ativo", label: "Muito ativo", desc: "6–7x/semana + trabalho físico", fator: 42 },
 ];
 
+export const OBJETIVOS_DIETA: {
+  key: ObjetivoDieta;
+  label: string;
+  descricao: string;
+}[] = [
+  { key: "perder", label: "Perder peso", descricao: "Déficit calórico" },
+  { key: "manter", label: "Manter peso", descricao: "Manutenção" },
+  { key: "ganhar", label: "Ganhar massa", descricao: "Superávit leve" },
+];
+
 export function calcularTDEE(pesoKg: number, nivel: NivelAtividade): number {
   const fator = NIVEIS_ATIVIDADE.find((n) => n.key === nivel)?.fator ?? 33;
   return Math.round(pesoKg * fator);
@@ -37,8 +53,31 @@ export function calcularMetaDiaria(tdee: number, deficit: number): number {
   return Math.max(1200, tdee - deficit);
 }
 
-export function calcularProteinaDiaria(pesoKg: number): number {
-  return Math.round(pesoKg * 2);
+// Ajuste calórico diário conforme o objetivo:
+// perder = déficit escolhido; manter = comer no gasto; ganhar = superávit leve fixo.
+export function calcularAjusteCalorico(
+  objetivo: ObjetivoDieta,
+  deficitDiario: number
+): number {
+  if (objetivo === "manter") return 0;
+  if (objetivo === "ganhar") return 300;
+  return -deficitDiario;
+}
+
+export function calcularMetaPorObjetivo(
+  tdee: number,
+  objetivo: ObjetivoDieta,
+  deficitDiario: number
+): number {
+  return Math.max(1200, tdee + calcularAjusteCalorico(objetivo, deficitDiario));
+}
+
+export function calcularProteinaDiaria(
+  pesoKg: number,
+  objetivo?: ObjetivoDieta
+): number {
+  const gramasPorKg = objetivo === "manter" ? 1.8 : 2;
+  return Math.round(pesoKg * gramasPorKg);
 }
 
 export function calcularAguaDiariaMl(pesoKg: number): number {
