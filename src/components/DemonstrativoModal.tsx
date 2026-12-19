@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { X, Play, Pause, ArrowRightLeft, Dumbbell, BookOpen } from "lucide-react";
 import { getTechnique } from "../lib/technique";
+import { instrucoesDoExercicio } from "../lib/instrucoes";
 import {
   MUSCLE_TRANSLATIONS,
   EQUIPMENT_TRANSLATIONS,
@@ -138,7 +139,7 @@ export function DemonstrativoModal({
                         (e.target as HTMLElement).style.display = "none";
                       }}
                     />
-) : null}
+                  ) : null}
 
                   {/* Badge de Posição */}
                   <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-white flex items-center gap-2">
@@ -179,7 +180,7 @@ export function DemonstrativoModal({
                 </div>
               </div>
 
-                            {(() => {
+              {(() => {
                 const tech = getTechnique(translatedName);
                 if (!tech) return null;
                 return (
@@ -240,7 +241,7 @@ export function DemonstrativoModal({
                   Passo a Passo da Execução
                 </h4>
                 <div className="space-y-2.5">
-                  {exercise.instructions.map((step, idx) => (
+                  {instrucoesDoExercicio(exercise.id, exercise.instructions).map((step, idx) => (
                     <div
                       key={idx}
                       className="bg-[#08090C] border border-[#262A34] p-3.5 rounded-xl flex gap-3 text-sm text-[var(--foreground)]"

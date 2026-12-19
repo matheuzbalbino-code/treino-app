@@ -7,9 +7,7 @@ import {
   BookOpen,
   Info,
   Plus,
-  ChevronRight,
   Filter,
-  Check,
   X,
   Play,
   Pause,
@@ -21,9 +19,11 @@ import {
   LEVEL_TRANSLATIONS,
   EXERCISE_NAME_TRANSLATIONS,
   ExerciseItem,
+  normalizeExerciseKey,
 } from "../lib/exercises";
 import { FichaStorage } from "../storage";
 import { getTechnique } from "../lib/technique";
+import { instrucoesDoExercicio } from "../lib/instrucoes";
 
 interface BibliotecaExerciciosProps {
   fichas: FichaStorage[];
@@ -52,6 +52,34 @@ const EQUIPMENT_FILTERS = [
   { key: "kettlebells", label: "Kettlebell" },
   { key: "bands", label: "Elástico" },
 ];
+
+// Sinônimos PT -> termos da base em inglês (chaves já normalizadas, sem acento)
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  scott: ["preacher"],
+  rosca: ["curl"],
+  supino: ["bench press", "chest press"],
+  crucifixo: ["fly", "flyes"],
+  voador: ["pec deck", "butterfly", "fly"],
+  "peck deck": ["pec deck", "butterfly"],
+  puxada: ["pulldown", "pull-down"],
+  remada: ["row"],
+  agachamento: ["squat"],
+  extensora: ["leg extension"],
+  flexora: ["leg curl"],
+  panturrilha: ["calf", "calves"],
+  desenvolvimento: ["shoulder press", "overhead press", "military press"],
+  elevacao: ["raise"],
+  testa: ["skullcrusher", "lying triceps"],
+  frances: ["overhead triceps", "french"],
+  corda: ["rope", "pushdown"],
+  polia: ["cable", "pulldown", "pushdown"],
+  terra: ["deadlift"],
+  stiff: ["romanian deadlift", "stiff-legged"],
+  paralelas: ["dip", "dips"],
+  abdominal: ["crunch", "sit-up", "plank"],
+  prancha: ["plank"],
+  encolhimento: ["shrug"],
+};
 
 export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: BibliotecaExerciciosProps) {
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
@@ -96,63 +124,48 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
     return () => clearInterval(interval);
   }, [selectedExercise, isAnimating]);
 
-  // Filtragem
-  const filteredExercises = exercises.filter((ex) => {
-    const ptName = EXERCISE_NAME_TRANSLATIONS[ex.name] || ex.name;
-    const synonyms: Record<string, string[]> = {
-      scott: ["preacher"],
-      rosca: ["curl"],
-      supino: ["bench press", "chest press"],
-      crucifixo: ["fly", "flyes"],
-      voador: ["pec deck", "butterfly", "fly"],
-      "peck deck": ["pec deck", "butterfly"],
-      puxada: ["pulldown", "pull-down", "lat"],
-      remada: ["row"],
-      agachamento: ["squat"],
-      extensora: ["leg extension"],
-      flexora: ["leg curl"],
-      panturrilha: ["calf", "calves"],
-      desenvolvimento: ["shoulder press", "overhead press", "military press"],
-      elevacao: ["raise"],
-      "elevação": ["raise"],
-      testa: ["skullcrusher", "lying triceps"],
-      frances: ["overhead triceps", "french"],
-      "francês": ["overhead triceps", "french"],
-      corda: ["rope", "pushdown"],
-      polia: ["cable", "pulldown", "pushdown"],
-      terra: ["deadlift"],
-      stiff: ["romanian deadlift", "stiff-legged"],
-      paralelas: ["dip", "dips"],
-      abdominal: ["crunch", "sit-up", "plank"],
-      prancha: ["plank"],
-      encolhimento: ["shrug"]
-    };
-    const q = searchQuery.toLowerCase().trim();
-    const mappedTerms = [q, ...(synonyms[q] || [])];
-    const matchesSearch =
-      !q ||
-      mappedTerms.some((term) =>
-        ex.name.toLowerCase().includes(term) ||
-        ptName.toLowerCase().includes(term) ||
-        ex.primaryMuscles.some((m) => m.toLowerCase().includes(term))
-      );
+  // Filtragem + relevância da busca
+  // Pontuação: nome em PT começa com o termo > nome em PT contém >
+  // nome original contém sinônimo > músculo. Empate mantém a ordem da base.
+  const q = normalizeExerciseKey(searchQuery);
+  const mappedTerms = q ? [q, ...(SEARCH_SYNONYMS[q] || [])] : [];
 
-    const matchesMuscle =
-      selectedMuscle === "all" ||
-      ex.primaryMuscles.some((m) => {
-        if (selectedMuscle === "lats") {
-          return ["lats", "middle back", "lower back", "traps"].includes(m);
-        }
-        if (selectedMuscle === "quadriceps") {
-          return ["quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"].includes(m);
-        }
-        return m === selectedMuscle;
-      });
+  const pontuacaoBusca = (ex: ExerciseItem): number => {
+    if (!q) return 0;
+    const ptName = normalizeExerciseKey(EXERCISE_NAME_TRANSLATIONS[ex.name] || ex.name);
+    const enName = ex.name.toLowerCase();
+    if (ptName.startsWith(q)) return 4;
+    if (ptName.includes(q)) return 3;
+    if (mappedTerms.some((term) => enName.includes(term))) return 2;
+    if (ex.primaryMuscles.some((m) => mappedTerms.some((term) => m.toLowerCase() === term))) return 1;
+    return -1;
+  };
 
-    const matchesEquipment = selectedEquipment === "all" || (ex.equipment || "").toLowerCase().trim() === selectedEquipment.toLowerCase().trim();
+  const filteredExercises = exercises
+    .map((ex, idx) => ({ ex, idx, score: pontuacaoBusca(ex) }))
+    .filter(({ ex, score }) => {
+      if (q && score < 0) return false;
 
-    return matchesSearch && matchesMuscle && matchesEquipment;
-  });
+      const matchesMuscle =
+        selectedMuscle === "all" ||
+        ex.primaryMuscles.some((m) => {
+          if (selectedMuscle === "lats") {
+            return ["lats", "middle back", "lower back", "traps"].includes(m);
+          }
+          if (selectedMuscle === "quadriceps") {
+            return ["quadriceps", "hamstrings", "glutes", "calves", "adductors", "abductors"].includes(m);
+          }
+          return m === selectedMuscle;
+        });
+
+      const matchesEquipment =
+        selectedEquipment === "all" ||
+        (ex.equipment || "").toLowerCase().trim() === selectedEquipment.toLowerCase().trim();
+
+      return matchesMuscle && matchesEquipment;
+    })
+    .sort((a, b) => b.score - a.score || a.idx - b.idx)
+    .map(({ ex }) => ex);
 
   const displayedExercises = filteredExercises.slice(0, visibleCount);
 
@@ -192,7 +205,10 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
             type="text"
             placeholder="Buscar por nome (ex: Supino, Barra, Costa)..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setVisibleCount(24);
+            }}
             className="w-full pl-10 pr-4 py-3 bg-[var(--card)] border border-[var(--card-border)] rounded-xl text-sm text-[var(--foreground)] placeholder-[var(--muted)] focus:outline-none focus:border-[var(--accent)] transition-colors"
           />
         </div>
@@ -249,7 +265,7 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
       ) : filteredExercises.length === 0 ? (
         <div className="bg-[var(--card)] border border-[var(--card-border)] rounded-2xl p-12 text-center space-y-3">
           <div className="w-12 h-12 rounded-full bg-[var(--card-border)] flex items-center justify-center mx-auto text-[var(--muted)]">
-            🔍
+            <Search className="w-6 h-6" />
           </div>
           <h3 className="font-bold text-lg text-[var(--foreground)]">Nenhum exercício encontrado</h3>
           <p className="text-sm text-[var(--muted)]">Tente buscar por outro termo ou alterar os filtros.</p>
@@ -281,7 +297,7 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
                           (e.target as HTMLElement).style.display = "none";
                         }}
                       />
-) : null}
+                    ) : null}
                     <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg border border-white/10 text-[10px] font-bold text-white uppercase tracking-wider">
                       {getTranslatedEquipment(ex.equipment)}
                     </div>
@@ -402,7 +418,7 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
                         (e.target as HTMLElement).style.display = "none";
                       }}
                     />
-) : null}
+                  ) : null}
 
                   {/* Badge de Posição */}
                   <div className="absolute bottom-3 left-3 bg-black/80 backdrop-blur-md px-3 py-1.5 rounded-xl border border-white/10 text-xs font-bold text-white flex items-center gap-2">
@@ -477,7 +493,7 @@ export function BibliotecaExercicios({ fichas, onAdicionarAoTreino }: Biblioteca
                   Passo a Passo da Execução
                 </h4>
                 <div className="space-y-2.5">
-                  {selectedExercise.instructions.map((step, idx) => (
+                  {instrucoesDoExercicio(selectedExercise.id, selectedExercise.instructions).map((step, idx) => (
                     <div
                       key={idx}
                       className="bg-[#08090C] border border-[#262A34] p-3.5 rounded-xl flex gap-3 text-sm text-[var(--foreground)]"

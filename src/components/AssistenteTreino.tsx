@@ -38,6 +38,37 @@ function montarCatalogoBase(): ExerciseItem[] {
     nivel: "iniciante",
   })) as unknown as ExerciseItem[];
 }
+// Últimas respostas do quiz, pra abrir já preenchido na próxima vez
+const CHAVE_QUIZ = "mdbfit-quiz-assistente";
+
+interface RespostasQuiz {
+  objetivo: Objetivo;
+  nivel: Nivel;
+  localTreino: LocalTreino;
+  diasPorSemana: 3 | 4 | 5 | 6;
+  tempoTreino: TempoTreino;
+  limitacoes: LimitacaoId[];
+}
+
+function carregarRespostasQuiz(): Partial<RespostasQuiz> | null {
+  try {
+    const bruto = localStorage.getItem(CHAVE_QUIZ);
+    if (!bruto) return null;
+    const dados = JSON.parse(bruto) as Partial<RespostasQuiz>;
+    return dados && typeof dados === "object" ? dados : null;
+  } catch {
+    return null;
+  }
+}
+
+function salvarRespostasQuiz(respostas: RespostasQuiz) {
+  try {
+    localStorage.setItem(CHAVE_QUIZ, JSON.stringify(respostas));
+  } catch {
+    // sem armazenamento disponível: segue sem lembrar
+  }
+}
+
 interface AssistenteTreinoProps {
   fichasExistentes?: FichaStorage[];
   onSalvar?: (novasFichas: FichaStorage[]) => void;
@@ -74,6 +105,32 @@ export function AssistenteTreino({
       .catch(() => {
         if (!cancelado) setExercises(montarCatalogoBase());
       });
+
+    const respostas = carregarRespostasQuiz();
+    if (respostas) {
+      if (OBJETIVOS_OPCOES.some((op) => op.id === respostas.objetivo)) {
+        setObjetivo(respostas.objetivo as Objetivo);
+      }
+      if (NIVEL_OPCOES.some((op) => op.id === respostas.nivel)) {
+        setNivel(respostas.nivel as Nivel);
+      }
+      if (LOCAL_OPCOES.some((op) => op.id === respostas.localTreino)) {
+        setLocalTreino(respostas.localTreino as LocalTreino);
+      }
+      if (DIAS_OPCOES.some((op) => op.dias === respostas.diasPorSemana)) {
+        setDiasPorSemana(respostas.diasPorSemana as 3 | 4 | 5 | 6);
+      }
+      if (TEMPO_OPCOES.some((op) => op.tempo === respostas.tempoTreino)) {
+        setTempoTreino(respostas.tempoTreino as TempoTreino);
+      }
+      if (Array.isArray(respostas.limitacoes)) {
+        setLimitacoes(
+          respostas.limitacoes.filter((id) =>
+            LIMITACAO_OPCOES.some((op) => op.id === id)
+          )
+        );
+      }
+    }
 
     const user = carregarDadosUsuario();
     if (user && typeof user.pesoAtual === "number" && user.pesoAtual > 0) {
@@ -128,6 +185,15 @@ export function AssistenteTreino({
       },
       baseExercicios
     );
+
+    salvarRespostasQuiz({
+      objetivo,
+      nivel,
+      localTreino,
+      diasPorSemana,
+      tempoTreino,
+      limitacoes,
+    });
 
     setFichasGeradas(resultado.fichas);
     setAvisosGeracao(resultado.avisos || []);
