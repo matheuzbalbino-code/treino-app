@@ -59,7 +59,6 @@ export function AssistenteTreino({
   const [exercises, setExercises] = useState<ExerciseItem[]>([]);
   const [fichasGeradas, setFichasGeradas] = useState<FichaGerada[]>([]);
   const [avisosGeracao, setAvisosGeracao] = useState<string[]>([]);
-  const [salvoMsg, setSalvoMsg] = useState<string>("");
 
   useEffect(() => {
     let cancelado = false;
@@ -100,7 +99,6 @@ export function AssistenteTreino({
   }
 
   function handleGerar() {
-    setSalvoMsg("");
     const pesoNum = parseFloat(pesoKg.replace(",", "."));
     if (!Number.isNaN(pesoNum) && pesoNum > 0) {
       const atual = carregarDadosUsuario() || {
@@ -147,7 +145,7 @@ export function AssistenteTreino({
     if (onSalvar) {
       onSalvar(convertidas);
     }
-    setSalvoMsg("Fichas geradas enviadas para o fluxo de treinos. Ajuste as cargas conforme sua percepcao.");
+    onFechar?.();
   }
 
   return (
@@ -174,10 +172,10 @@ export function AssistenteTreino({
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-semibold">
-              Peso atual (kg) — sugestao inicial editavel
+              Peso atual (kg) — sugestão inicial editável
             </label>
             <p className="text-xs text-[var(--muted)]">
-              Usado apenas como referencia inicial para estimar cargas e progressao; voce pode alterar quando quiser.
+              Usado apenas como referência inicial para estimar cargas e progressão; você pode alterar quando quiser.
             </p>
             <input
               type="number"
@@ -218,7 +216,7 @@ export function AssistenteTreino({
               onClick={() => setEtapa(2)}
               className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
             >
-              Proximo
+              Próximo
             </button>
           </div>
         </div>
@@ -227,7 +225,7 @@ export function AssistenteTreino({
       {etapa === 2 && (
         <div className="space-y-4">
           <div>
-            <p className="mb-2 text-sm font-semibold">Nivel de experiencia</p>
+            <p className="mb-2 text-sm font-semibold">Nível de experiência</p>
             <div className="grid gap-2 sm:grid-cols-3">
               {NIVEL_OPCOES.map((op) => (
                 <button
@@ -281,7 +279,7 @@ export function AssistenteTreino({
               onClick={() => setEtapa(3)}
               className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-white"
             >
-              Proximo
+              Próximo
             </button>
           </div>
         </div>
@@ -310,7 +308,7 @@ export function AssistenteTreino({
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold">Tempo por sessao</p>
+            <p className="mb-2 text-sm font-semibold">Tempo por sessão</p>
             <div className="flex flex-wrap gap-2">
               {TEMPO_OPCOES.map((op) => (
                 <button
@@ -330,7 +328,7 @@ export function AssistenteTreino({
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold">Limitacoes ou desconfortos (opcional)</p>
+            <p className="mb-2 text-sm font-semibold">Limitações ou desconfortos (opcional)</p>
             <div className="flex flex-wrap gap-2">
               {LIMITACAO_OPCOES.map((op) => {
                 const ativa = limitacoes.includes(op.id);
@@ -390,7 +388,7 @@ export function AssistenteTreino({
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-base font-bold">{ficha.nome}</h3>
                   <span className="text-xs text-[var(--muted)]">
-                    ~{ficha.tempoEstimadoMin} min • {ficha.exercicios.length} exercicios
+                    ~{ficha.tempoEstimadoMin} min • {ficha.exercicios.length} exercícios
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[var(--muted)]">{ficha.descricao}</p>
@@ -399,7 +397,7 @@ export function AssistenteTreino({
                     <li key={`${ex.id}-${i}`} className="flex justify-between gap-2">
                       <span>{ex.nome}</span>
                       <span className="text-xs text-[var(--muted)]">
-                        {ex.series} series • {ex.repeticoes} reps
+                        {ex.series} séries • {ex.repeticoes} reps
                       </span>
                     </li>
                   ))}
@@ -407,12 +405,6 @@ export function AssistenteTreino({
               </div>
             ))}
           </div>
-
-          {salvoMsg && (
-            <p className="rounded-xl border border-[var(--card-border)] p-3 text-sm font-medium">
-              {salvoMsg}
-            </p>
-          )}
 
           <div className="flex flex-wrap justify-between gap-2 pt-2">
             <button
